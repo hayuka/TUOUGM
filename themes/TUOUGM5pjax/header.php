@@ -79,6 +79,18 @@ if ( is_front_page() || is_home() ) {
   $desc = "TUOUGM（トゥーオGM）は、ガンプラに取り憑かれたパンクス音楽プロジェクト。80年代ハードコアパンクをルーツに、メタル、エレクトロニック、ポップまでジャンル無用のサウンドを鳴らす。";
 }
 }
+
+if ( is_page() ) {
+	$page_meta_id = get_queried_object_id();
+	$page_excerpt = (string) get_post_field( 'post_excerpt', $page_meta_id );
+	$page_excerpt_plain = trim( preg_replace( '/\\s+/u', ' ', wp_strip_all_tags( $page_excerpt ) ) );
+	if ( '' !== $page_excerpt_plain ) {
+		$desc = $page_excerpt_plain;
+	}
+
+	$page_seo_title = trim( wp_strip_all_tags( (string) get_post_meta( $page_meta_id, 'tuougm_seo_title', true ) ) );
+}
+
 if ( is_home() || is_front_page() ) {
 	$disc_og = $desc;
 }
@@ -103,6 +115,10 @@ if ( ! isset( $ttl_og ) || '' === trim( (string) $ttl_og ) ) {
 if ( ! isset( $disc_og ) || '' === trim( (string) $disc_og ) ) {
 	$disc_og = $desc;
 }
+if ( is_page() && ! empty( $page_seo_title ) ) {
+	$ttl_og = $page_seo_title;
+	$disc_og = $desc;
+}
 if ( is_singular('post') && has_post_thumbnail() ) {
   $ogp_img = get_the_post_thumbnail_url(get_the_ID(), 'full');
 } else {
@@ -114,6 +130,8 @@ if ( is_singular('post') && has_post_thumbnail() ) {
 <link rel="canonical" href="<?php echo esc_url( $canonical ); ?>">
 <?php if ( is_singular( 'music_track' ) ) { ?>
 <title><?php echo esc_html( $ttl_og ); ?></title>
+<?php } elseif ( is_page() && ! empty( $page_seo_title ) ) { ?>
+<title><?php echo esc_html( $page_seo_title ); ?></title>
 <?php } elseif ('en_US' == $locale){ ?>
 <?php if ( is_archive() ) { ?>
 <title>Latest Transmissions from TUOUGM | The Ultimate Sin of Unbuilt Gunpla | TUOUGM</title>

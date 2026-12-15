@@ -5,6 +5,11 @@
 add_theme_support('post-thumbnails');
 add_image_size('newthumb', 600, 400, true);
 
+/** Enable native excerpt and custom-field editing for pages. */
+add_action( 'init', function () {
+	add_post_type_support( 'page', array( 'excerpt', 'custom-fields' ) );
+}, 20 );
+
 add_filter('pvc_post_views_display', '__return_false');
 
 /*---------------------------------------------
