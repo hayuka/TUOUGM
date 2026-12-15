@@ -333,18 +333,6 @@ wp_reset_postdata();
 <p class="sub_ttl_info">Official band merch</p>
 <ul class="flex_wrap list_goods">
 <li>
-<a href="https://suzuri.jp/zakubaka/20056056/t-shirt/s/black" target="_blank">
-<figure><img src="<?php echo get_template_directory_uri(); ?>/img/goods04.webp" alt=""></figure>
-<p>NOT DEAD Tシャツ</p>
-</a>
-</li>
-<li>
-<a href="https://suzuri.jp/zakubaka/20056165/t-shirt/l/white" target="_blank">
-<figure><img src="<?php echo get_template_directory_uri(); ?>/img/goods05.webp" alt=""></figure>
-<p>NOT DEAD Tシャツ 白</p>
-</a>
-</li>
-<li>
 <a href="https://suzuri.jp/zakubaka/19935950/t-shirt/l/black" target="_blank">
 <figure><img src="<?php echo get_template_directory_uri(); ?>/img/goods01.webp" alt=""></figure>
 <p>ヘビーウェイトTシャツ</p>
