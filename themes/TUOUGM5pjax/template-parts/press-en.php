@@ -1,4 +1,24 @@
 <div class="press-kit">
+<?php
+$press_article_locale = get_locale();
+$press_article_link = static function ( $slug ) use ( $press_article_locale ) {
+	if ( ! function_exists( 'bogo_get_page_by_path' ) ) {
+		return '';
+	}
+
+	$page = bogo_get_page_by_path( 'press/' . $slug, $press_article_locale, 'page' );
+	if ( ! $page || 'publish' !== get_post_status( $page ) || bogo_get_post_locale( $page->ID ) !== $press_article_locale ) {
+		return '';
+	}
+
+	$parent = get_post( wp_get_post_parent_id( $page->ID ) );
+	if ( ! $parent || 'press' !== $parent->post_name ) {
+		return '';
+	}
+
+	return get_permalink( $page );
+};
+?>
 <div class="press-kit__masthead">
 <p class="press-kit__eyebrow">PRESS / MEDIA KIT</p>
 <h1 class="press-kit__title">THE ULTIMATE SIN OF UNBUILT GUNPLA MOUNTAIN</h1>
@@ -87,6 +107,10 @@ $press_kit_04_bytes = is_readable( $press_kit_04_path ) ? filesize( $press_kit_0
 <?php if ( false !== $press_kit_bytes ) : ?>
 <p class="press-kit__resource-meta">English · PDF · 6 pages · <?php echo esc_html( number_format_i18n( $press_kit_bytes / 1000000, 2 ) . " MB" ); ?></p>
 <?php endif; ?>
+<?php $article_url = $press_article_link( 'yokosuka-hardcore' ); ?>
+<?php if ( $article_url ) : ?>
+<p class="btn"><a href="<?php echo esc_url( $article_url ); ?>">READ ARTICLE</a></p>
+<?php endif; ?>
 <p class="btn"><a href="<?php echo esc_url( get_template_directory_uri() . "/press-assets/TUOUGM_Press_Kit.pdf" ); ?>" download="TUOUGM_Press_Kit.pdf" data-no-swup="">DOWNLOAD PDF</a></p>
 </div>
 </article>
@@ -98,6 +122,10 @@ $press_kit_04_bytes = is_readable( $press_kit_04_path ) ? filesize( $press_kit_0
 <p class="press-kit__resource-summary">From 1980s Japanese Hardcore to AI-Powered Gunpla Punk</p>
 <?php if ( false !== $press_kit_02_bytes ) : ?>
 <p class="press-kit__resource-meta">English · PDF · 6 pages · <?php echo esc_html( number_format_i18n( $press_kit_02_bytes / 1000000, 2 ) . " MB" ); ?></p>
+<?php endif; ?>
+<?php $article_url = $press_article_link( 'different-tools-same-diy-spirit' ); ?>
+<?php if ( $article_url ) : ?>
+<p class="btn"><a href="<?php echo esc_url( $article_url ); ?>">READ ARTICLE</a></p>
 <?php endif; ?>
 <p class="btn"><a href="<?php echo esc_url( get_template_directory_uri() . "/press-assets/TUOUGM_IDIOTEQ_Press_Kit.pdf" ); ?>" download="TUOUGM_IDIOTEQ_Press_Kit.pdf" data-no-swup="">DOWNLOAD PDF</a></p>
 </div>
@@ -111,6 +139,10 @@ $press_kit_04_bytes = is_readable( $press_kit_04_path ) ? filesize( $press_kit_0
 <?php if ( false !== $press_kit_03_bytes ) : ?>
 <p class="press-kit__resource-meta">French · PDF · 6 pages · <?php echo esc_html( number_format_i18n( $press_kit_03_bytes / 1000000, 2 ) . " MB" ); ?></p>
 <?php endif; ?>
+<?php $article_url = $press_article_link( 'japan-france' ); ?>
+<?php if ( $article_url ) : ?>
+<p class="btn"><a href="<?php echo esc_url( $article_url ); ?>">READ ARTICLE</a></p>
+<?php endif; ?>
 <p class="btn"><a href="<?php echo esc_url( get_template_directory_uri() . "/press-assets/TUOUGM_EKLEKTIK_Press_Kit.pdf" ); ?>" download="TUOUGM_EKLEKTIK_Press_Kit.pdf" data-no-swup="">DOWNLOAD PDF</a></p>
 </div>
 </article>
@@ -122,6 +154,10 @@ $press_kit_04_bytes = is_readable( $press_kit_04_path ) ? filesize( $press_kit_0
 <p class="press-kit__resource-summary">When Plastic Models Become Punk Music</p>
 <?php if ( false !== $press_kit_04_bytes ) : ?>
 <p class="press-kit__resource-meta">English · PDF · 6 pages · <?php echo esc_html( number_format_i18n( $press_kit_04_bytes / 1000000, 2 ) . " MB" ); ?></p>
+<?php endif; ?>
+<?php $article_url = $press_article_link( 'gunpla-is-not-dead' ); ?>
+<?php if ( $article_url ) : ?>
+<p class="btn"><a href="<?php echo esc_url( $article_url ); ?>">READ ARTICLE</a></p>
 <?php endif; ?>
 <p class="btn"><a href="<?php echo esc_url( get_template_directory_uri() . "/press-assets/TUOUGM_RIOT_Press_Kit.pdf" ); ?>" download="TUOUGM_RIOT_Press_Kit.pdf" data-no-swup="">DOWNLOAD PDF</a></p>
 </div>
