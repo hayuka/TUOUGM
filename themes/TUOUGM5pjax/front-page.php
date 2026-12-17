@@ -295,6 +295,77 @@ $history_url = function_exists( 'bogo_url' )
 </section>
 
 <?php
+$members_english = 'en_US' === $locale;
+$members_ja_page = function_exists( 'bogo_get_page_by_path' )
+    ? bogo_get_page_by_path( 'members', 'ja', 'page' )
+    : get_page_by_path( 'members' );
+$members_page = $members_ja_page;
+if ( $members_english && $members_ja_page && function_exists( 'bogo_get_post_translation' ) ) {
+    $members_page = bogo_get_post_translation( $members_ja_page->ID, 'en_US' );
+}
+$home_members_url = $members_page && 'publish' === get_post_status( $members_page ) ? get_permalink( $members_page ) : '';
+$members_action_url = static function ( $path ) use ( $members_english ) {
+    $page = function_exists( 'bogo_get_page_by_path' )
+        ? bogo_get_page_by_path( $path, 'ja', 'page' )
+        : get_page_by_path( $path );
+    if ( $members_english && $page && function_exists( 'bogo_get_post_translation' ) ) {
+        $translation = bogo_get_post_translation( $page->ID, 'en_US' );
+        if ( $translation && 'publish' === get_post_status( $translation ) ) {
+            $page = $translation;
+        }
+    }
+    return $page && 'publish' === get_post_status( $page ) ? get_permalink( $page ) : '';
+};
+$members_logged_in = is_user_logged_in();
+if ( $members_logged_in ) {
+    $members_user_id = get_current_user_id();
+    $members_level = (int) get_user_meta( $members_user_id, 'sin_level', true );
+    if ( $members_level < 1 ) {
+        $members_level = max( 1, (int) ( $_COOKIE['sin_level'] ?? 0 ) );
+    }
+    $members_class_level = (int) get_user_meta( $members_user_id, 'membership_level', true );
+    $members_classes = array( 1 => 'MEMBER', 2 => 'SUPPORTER', 3 => 'PREMIUM' );
+    $members_class = $members_classes[ $members_class_level ] ?? 'MEMBER';
+}
+?>
+<section id="home-members" class="home_members" aria-labelledby="home-members-title">
+<div class="home_members_art" aria-hidden="true"></div>
+<div class="home_members_content">
+<h2 id="home-members-title">MEMBERS</h2>
+<img class="home_members_title" src="<?php echo esc_url( get_template_directory_uri() . '/img/home-members-title.png' ); ?>" width="2172" height="724" alt="UNLOCK THE UNKNOWN." loading="lazy" decoding="async">
+<?php if ( $members_english ) : ?>
+<p>Enter an access code to unlock hidden content, including exclusive wallpapers and unreleased photos.</p>
+<p>Register as a member to access even deeper archives.</p>
+<?php else : ?>
+<p>パスワードを入力することで、<br>限定壁紙や未公開写真など、隠されたコンテンツが解放されます。</p>
+<p>メンバー登録すると、<br>さらに特別なコンテンツを楽しむことができます。</p>
+<?php endif; ?>
+<?php if ( $members_logged_in ) : ?>
+<div class="home_members_status">
+<div class="home_members_status_label">YOUR STATUS</div>
+<div class="home_members_status_values">
+<span class="home_members_status_icon" aria-hidden="true"><i></i><i></i><i></i></span>
+<div><span>CURRENT LEVEL</span><strong>LV. <em><?php echo esc_html( sprintf( '%02d', $members_level ) ); ?></em></strong></div>
+<div><span>MEMBERSHIP CLASS</span><strong><em><?php echo esc_html( $members_class ); ?></em></strong></div>
+</div>
+</div>
+<?php endif; ?>
+<?php if ( $home_members_url ) : ?>
+<a class="home_members_enter" href="<?php echo esc_url( $home_members_url ); ?>">ENTER THE ARCHIVE <span aria-hidden="true">›</span></a>
+<?php endif; ?>
+<?php if ( ! $members_logged_in ) :
+    $members_register_url = $members_action_url( 'members/request-access' );
+    $members_login_url = $members_action_url( 'members/login' );
+?>
+<div class="home_members_actions">
+<?php if ( $members_register_url ) : ?><a href="<?php echo esc_url( $members_register_url ); ?>"><img src="<?php echo esc_url( get_template_directory_uri() . '/img/icon_add.png' ); ?>" alt=""><span>REQUEST ACCESS<small>NEW USER</small></span></a><?php endif; ?>
+<?php if ( $members_login_url ) : ?><a href="<?php echo esc_url( $members_login_url ); ?>"><img src="<?php echo esc_url( get_template_directory_uri() . '/img/icon_login.png' ); ?>" alt=""><span>LOGIN<small>MEMBER</small></span></a><?php endif; ?>
+</div>
+<?php endif; ?>
+</div>
+</section>
+
+<?php
 $query = new WP_Query([
 	'post_type'      => 'post',
 	'posts_per_page' => 3,
