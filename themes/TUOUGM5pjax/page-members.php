@@ -26,39 +26,6 @@ $newLevel = 0;
 $unlocked = tuougm_get_level();
 $membershipLevel = tuougm_get_membership_level();
 
-function tuougm_get_level() {
-    if(!is_user_logged_in()){
-        return intval(
-            $_COOKIE['sin_level'] ?? 0
-        );
-    }
-    $user_id = get_current_user_id();
-    $unlocked = get_user_meta(
-        $user_id,
-        'sin_level',
-        true
-    );
-    if(empty($unlocked)){
-
-        if(isset($_COOKIE['sin_level'])){
-
-            $unlocked = intval($_COOKIE['sin_level']);
-
-        }else{
-
-            $unlocked = 1;
-        }
-
-        update_user_meta(
-            $user_id,
-            'sin_level',
-            $unlocked
-        );
-    }
-
-    return intval($unlocked);
-}
-
 $levelCodes = [
 	'TUOUGM' => 1,
 	'UNBUILT' => 2,
@@ -67,54 +34,14 @@ $levelCodes = [
 ];
 $maxLevel = max($levelCodes);
 
-function tuougm_get_membership_level(){
-	if(!is_user_logged_in()){
-	return 0;
-	}
-
-	$level = get_user_meta(
-	get_current_user_id(),
-	'membership_level',
-	true
-	);
-
-	if($level === ''){
-	$level = 0;
-	}
-
-	return intval($level);
+if ( isset( $_POST['pass'] ) ) {
+    $result = tuougm_process_access_code( $_POST['pass'], $levelCodes, $unlocked );
+    $unlocked = $result['unlocked'];
+    $newLevel = $result['newLevel'];
+    $success = $result['success'];
+    $error = $result['error'];
 }
 
-if(isset($_POST['pass'])){
-
-	if(isset($levelCodes[$_POST['pass']])){
-
-		$newLevel = $levelCodes[$_POST['pass']];
-		
-		if($newLevel > $unlocked){
-			$success = true;
-		}
-
-		$unlocked = max($unlocked, $newLevel);
-
-		setcookie(
-			'sin_level',
-			$unlocked,
-			time()+3600,
-			'/'
-		);
-		if(is_user_logged_in()){
-			update_user_meta(
-				get_current_user_id(),
-				'sin_level',
-				$unlocked
-			);
-		}
-
-	}else{
-		$error = true;
-	}
-}
 ?>
 <div class="member_inner">
 <div class="about_kv m_kv">

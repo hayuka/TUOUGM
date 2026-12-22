@@ -97,4 +97,29 @@ check_case( ! \TUOUGM\Core\Foundation::valid_wrapper_source(
     $music_source, array( 'tuougm_get_album_data', 'tuougm_get_track_data' )
 ), 'unexpected music wrapper' );
 
+// A combined claim must never install a partial domain set.
+$definitions = array(
+    'content' => array( 'implemented' => true, 'dependencies' => array(), 'external' => array() ),
+    'music' => array( 'implemented' => true, 'dependencies' => array( 'content' ), 'external' => array( 'acf' ) ),
+    'membership' => array( 'implemented' => true, 'dependencies' => array(), 'external' => array() ),
+);
+foreach ( array( 'missing_membership', 'missing_acf', 'collision', 'late', 'valid' ) as $scenario ) {
+    $defs = $definitions;
+    if ( 'missing_membership' === $scenario ) { $defs['membership']['implemented'] = false; }
+    $installs = 0;
+    $h = new OwnershipHandshake(
+        $defs, 1, 0, true,
+        static fn( string $name ): bool => 'missing_acf' !== $scenario,
+        static fn( string $name ): bool => 'collision' === $scenario && 'membership' === $name,
+        static fn( array $domains ): array => 'late' === $scenario ? array( 'late_claim' ) : array(),
+        static function ( array $domains ) use ( &$installs ): void { ++$installs; }
+    );
+    $result = $h->claim( array( 'content', 'music', 'membership' ), 1, 0, 'theme' );
+    check_case( ( 'valid' === $scenario ) === $result['ok'], 'combined claim outcome' );
+    check_case( $installs === ( 'valid' === $scenario ? 1 : 0 ), 'combined atomic installation' );
+    if ( 'valid' === $scenario ) {
+        check_case( $h->claim( array( 'music', 'membership', 'content' ), 1, 0, 'theme' )['ok'] && 1 === $installs, 'combined idempotence' );
+    }
+}
+
 echo "Ownership handshake fixtures passed.\n";

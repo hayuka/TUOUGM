@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TUOUGM Core
  * Description: Passive ownership and compatibility foundation for TUOUGM.
- * Version: 0.3.0
+ * Version: 0.4.0
  * Requires at least: 7.1.5
  * Requires PHP: 8.3
  * Text Domain: tuougm-core
@@ -42,7 +42,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         return;
     }
 
-    define( 'TUOUGM_CORE_VERSION', '0.3.0' );
+    define( 'TUOUGM_CORE_VERSION', '0.4.0' );
     define( 'TUOUGM_CORE_CONTRACT_MAJOR', 1 );
     define( 'TUOUGM_CORE_CONTRACT_MINOR', 0 );
 
@@ -91,6 +91,29 @@ if ( ! defined( 'ABSPATH' ) ) {
             }
         } catch ( ParseError $error ) {
             // Keep the legacy owner if the bundled module cannot be parsed.
+        }
+    }
+    // Membership definitions install no hooks or request-specific persistence.
+    $membership_functions = array(
+        'tuougm_get_level', 'tuougm_get_membership_level', 'tuougm_save_user_levels',
+        'tuougm_player_access_level', 'tuougm_process_access_code', 'tuougm_initialize_registration_level',
+    );
+    $membership_collision = defined( 'TUOUGM_CORE_MEMBERSHIP_LOADED' );
+    foreach ( $membership_functions as $function ) {
+        $membership_collision = $membership_collision || function_exists( 'TUOUGM\Core\Membership\\' . $function );
+    }
+    if ( ! $membership_collision && is_readable( __DIR__ . '/includes/membership.php' ) ) {
+        try {
+            require_once __DIR__ . '/includes/membership.php';
+            $membership_valid = true;
+            foreach ( $membership_functions as $function ) {
+                $membership_valid = $membership_valid && is_callable( 'TUOUGM\Core\Membership\\' . $function );
+            }
+            if ( $membership_valid ) {
+                define( 'TUOUGM_CORE_MEMBERSHIP_LOADED', true );
+            }
+        } catch ( ParseError $error ) {
+            // Leave the theme's complete legacy path available.
         }
     }
     require_once __DIR__ . '/includes/api.php';
