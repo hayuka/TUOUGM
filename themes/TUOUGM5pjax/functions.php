@@ -343,14 +343,18 @@ add_action( 'wp_terms_checklist_args', 'lig_wp_category_terms_checklist_no_top' 
  * カスタム投稿追加
  *--------------------------------------------*/ 
 
-( static function () {
+$tuougm_core_content_music_claimed = ( static function (): bool {
     $contract = tuougm_theme_core_contract();
-    if ( ! $contract || ! in_array( 'content', $contract['ready'], true ) ) {
+    $domains = array( 'content', 'music' );
+    if ( ! $contract || array_diff( $domains, $contract['ready'] ) ) {
         return false;
     }
-    $claim = tuougm_core_claim( array( 'content' ), 1, 0 );
-    return ! empty( $claim['ok'] ) && array( 'content' ) === $claim['claimed'];
-} )() || require get_template_directory() . '/inc/content-legacy.php';
+    $claim = tuougm_core_claim( $domains, 1, 0 );
+    return ! empty( $claim['ok'] ) && $domains === $claim['claimed'];
+} )();
+if ( ! $tuougm_core_content_music_claimed ) {
+    require get_template_directory() . '/inc/content-legacy.php';
+}
 
 function tuougm_story_request_filter($query_vars) {
     if (!isset($query_vars['story_category']) && !isset($query_vars['name'])) {
@@ -624,7 +628,9 @@ function tuougm_save_user_levels($user_id){
 /*---------------------------------------------
  * TUOUGM MUSIC DATA
  *---------------------------------------------*/
-require_once get_template_directory() . '/inc/music-data.php';
+if ( ! $tuougm_core_content_music_claimed ) {
+    require_once get_template_directory() . '/inc/music-data.php';
+}
 require_once get_template_directory() . '/inc/music-track-detail.php';
 
 
@@ -633,6 +639,7 @@ require_once get_template_directory() . '/inc/music-track-detail.php';
  * 会員レベルに応じてプレイヤーへ返すアルバムを絞り込む
  * access: 0=PUBLIC / 1=MEMBER / 2=SUPPORTER / 3=PREMIUM
  *---------------------------------------------*/
+if ( ! $tuougm_core_content_music_claimed ) {
 function tuougm_player_catalog() {
 
     $albums = [];
@@ -664,6 +671,7 @@ function tuougm_player_catalog() {
     wp_reset_postdata();
 
     return $albums;
+}
 }
 
 function tuougm_player_access_level() {

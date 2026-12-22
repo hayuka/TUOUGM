@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TUOUGM Core
  * Description: Passive ownership and compatibility foundation for TUOUGM.
- * Version: 0.2.0
+ * Version: 0.3.0
  * Requires at least: 7.1.5
  * Requires PHP: 8.3
  * Text Domain: tuougm-core
@@ -42,7 +42,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         return;
     }
 
-    define( 'TUOUGM_CORE_VERSION', '0.2.0' );
+    define( 'TUOUGM_CORE_VERSION', '0.3.0' );
     define( 'TUOUGM_CORE_CONTRACT_MAJOR', 1 );
     define( 'TUOUGM_CORE_CONTRACT_MINOR', 0 );
 
@@ -71,6 +71,26 @@ if ( ! defined( 'ABSPATH' ) ) {
             }
         } catch ( ParseError $error ) {
             // Keep the legacy owner when the bundled module cannot be parsed.
+        }
+    }
+    // Load definitions without installing any application hooks.
+    $music_functions = array( 'resolve_audio_reference', 'tuougm_get_album_data', 'tuougm_get_track_data', 'tuougm_player_catalog' );
+    $music_collision = defined( 'TUOUGM_CORE_MUSIC_LOADED' );
+    foreach ( $music_functions as $function ) {
+        $music_collision = $music_collision || function_exists( 'TUOUGM\Core\Music\\' . $function );
+    }
+    if ( ! $music_collision && is_readable( __DIR__ . '/includes/music.php' ) ) {
+        try {
+            require_once __DIR__ . '/includes/music.php';
+            $music_valid = true;
+            foreach ( $music_functions as $function ) {
+                $music_valid = $music_valid && is_callable( 'TUOUGM\Core\Music\\' . $function );
+            }
+            if ( $music_valid ) {
+                define( 'TUOUGM_CORE_MUSIC_LOADED', true );
+            }
+        } catch ( ParseError $error ) {
+            // Keep the legacy owner if the bundled module cannot be parsed.
         }
     }
     require_once __DIR__ . '/includes/api.php';

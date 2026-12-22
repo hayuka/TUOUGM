@@ -199,8 +199,10 @@ final class Foundation {
             $domains = array();
             foreach ( $dependencies as $name => $requires ) {
                 $domains[ $name ] = array(
-                    'implemented'  => 'content' === $name && defined( 'TUOUGM_CORE_CONTENT_LOADED' )
-                        && TUOUGM_CORE_CONTENT_LOADED && is_readable( __DIR__ . '/content-compat.php' ),
+                    'implemented'  => ( 'content' === $name && defined( 'TUOUGM_CORE_CONTENT_LOADED' )
+                        && TUOUGM_CORE_CONTENT_LOADED && is_readable( __DIR__ . '/content-compat.php' ) )
+                        || ( 'music' === $name && defined( 'TUOUGM_CORE_MUSIC_LOADED' )
+                        && TUOUGM_CORE_MUSIC_LOADED && is_readable( __DIR__ . '/music-compat.php' ) ),
                     'dependencies' => $requires,
                     'external'     => 'music' === $name ? array( 'acf' ) : array(),
                 );
@@ -214,9 +216,9 @@ final class Foundation {
                     'tuougm_register_related_character', 'tuougm_register_related_location',
                     'tuougm_register_music_cpts',
                 ),
-                'music' => array( 'tuougm_get_album_data', 'tuougm_get_track_data' ),
+                'music' => array( 'tuougm_get_album_data', 'tuougm_get_track_data', 'tuougm_player_catalog' ),
                 'membership' => array( 'tuougm_user_level', 'tuougm_save_user_levels' ),
-                'rest' => array( 'tuougm_music_track_detail', 'tuougm_player_catalog' ),
+                'rest' => array( 'tuougm_music_track_detail' ),
                 'shortcodes' => array( 'tuougm_track_inserter_shortcode', 'tuougm_album_inserter_shortcode' ),
                 'admin' => array( 'tuougm_track_inserter_media_button', 'tuougm_shortcode_inserter_media_button' ),
                 'routing' => array( 'tuougm_get_track_language_url', 'tuougm_story_request_filter' ),
@@ -236,7 +238,7 @@ final class Foundation {
                     return false;
                 },
                 static function ( array $requested ) use ( $legacy ): array {
-                    if ( $requested !== array( 'content' ) || ! defined( 'TUOUGM_CORE_CONTENT_LOADED' )
+                    if ( $requested !== array( 'content', 'music' ) || ! defined( 'TUOUGM_CORE_CONTENT_LOADED' )
                         || ! TUOUGM_CORE_CONTENT_LOADED || ! is_readable( __DIR__ . '/content-compat.php' )
                         || ! function_exists( 'add_action' ) || ! function_exists( 'did_action' ) ) {
                         return array( 'content_implementation_unavailable' );
@@ -272,11 +274,25 @@ final class Foundation {
                             return array( 'content_taxonomy_conflict:' . $taxonomy );
                         }
                     }
+                    if ( ! defined( 'TUOUGM_CORE_MUSIC_LOADED' ) || ! TUOUGM_CORE_MUSIC_LOADED
+                        || ! is_readable( __DIR__ . '/music-compat.php' ) || ! function_exists( 'get_field' ) ) {
+                        return array( 'music_implementation_unavailable' );
+                    }
+                    $music_source = file_get_contents( __DIR__ . '/music-compat.php' );
+                    if ( false === $music_source || ! Foundation::valid_wrapper_source( $music_source, $legacy['music'] ) ) {
+                        return array( 'music_wrapper_unavailable' );
+                    }
+                    foreach ( array_merge( $legacy['music'], array( 'resolve_audio_reference' ) ) as $function ) {
+                        if ( ! is_callable( __NAMESPACE__ . '\\Music\\' . $function ) ) {
+                            return array( 'music_implementation_unavailable' );
+                        }
+                    }
                     return array();
                 },
                 static function ( array $requested ): void {
                     // All declarations and hook prerequisites have been checked.
                     require_once __DIR__ . '/content-compat.php';
+                    require_once __DIR__ . '/music-compat.php';
                     add_action( 'after_setup_theme', 'TUOUGM\Core\Content\bind', 0 );
                 }
             );
