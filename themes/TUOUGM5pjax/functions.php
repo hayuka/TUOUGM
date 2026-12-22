@@ -1,4 +1,17 @@
 <?php
+/** Inspect the optional Core contract. Legacy ownership remains unchanged in STEP 01. */
+function tuougm_theme_core_contract(): ?array {
+    if ( ! function_exists( 'tuougm_core_contract' ) || ! function_exists( 'tuougm_core_claim' ) ) {
+        return null;
+    }
+    $contract = tuougm_core_contract();
+    return isset( $contract['major'], $contract['minor'], $contract['domains'], $contract['ready'] )
+        && 1 === $contract['major'] && $contract['minor'] >= 0 ? $contract : null;
+}
+
+// Discovery only. No application domain is transferred in this step.
+tuougm_theme_core_contract();
+
 /*---------------------------------------------
  * アイキャッチ使用を宣言
  *--------------------------------------------*/
