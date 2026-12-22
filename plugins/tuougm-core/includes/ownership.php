@@ -1,7 +1,7 @@
 <?php
 /**
  * Side-effect-free validation followed by one request-local ownership decision.
- * No application domains or compatibility wrappers are installed in STEP 01.
+ * Installation occurs only after the complete claim passes preflight.
  */
 namespace TUOUGM\Core;
 
@@ -14,7 +14,9 @@ final class OwnershipHandshake {
         private int $minor,
         private bool $runtime_compatible,
         private \Closure $dependency_available,
-        private \Closure $legacy_conflicts
+        private \Closure $legacy_conflicts,
+        private ?\Closure $preflight = null,
+        private ?\Closure $install = null
     ) {}
 
     private function missing_dependencies( string $domain, array $visited = array() ): array {
@@ -131,14 +133,57 @@ final class OwnershipHandshake {
             return $this->reject( $reasons );
         }
 
-        // No state changes precede complete validation. Domain installation is
-        // deliberately absent until a later step supplies real implementations.
+        // Preflight every installation prerequisite before declaring wrappers.
+        if ( null !== $this->preflight ) {
+            $reasons = ( $this->preflight )( $domains );
+            if ( $reasons ) {
+                return $this->reject( $reasons );
+            }
+        }
+        if ( null !== $this->install ) {
+            ( $this->install )( $domains );
+        }
         $this->accepted = $request;
         return array( 'ok' => true, 'claimed' => $domains, 'reasons' => array() );
     }
 }
 
 final class Foundation {
+    /** Validate wrapper declarations without executing the file. */
+    public static function valid_wrapper_source( string $source, array $expected ): bool {
+        if ( ! function_exists( 'token_get_all' ) ) {
+            return false;
+        }
+        try {
+            $tokens = token_get_all( $source, TOKEN_PARSE );
+        } catch ( \ParseError $error ) {
+            return false;
+        }
+        $names = array();
+        foreach ( $tokens as $index => $token ) {
+            if ( ! is_array( $token ) ) {
+                continue;
+            }
+            if ( in_array( $token[0], array( T_NAMESPACE, T_CLOSE_TAG, T_INLINE_HTML ), true ) ) {
+                return false;
+            }
+            if ( T_FUNCTION !== $token[0] ) {
+                continue;
+            }
+            $next = $index + 1;
+            while ( isset( $tokens[ $next ] ) && is_array( $tokens[ $next ] ) && T_WHITESPACE === $tokens[ $next ][0] ) {
+                ++$next;
+            }
+            if ( ! isset( $tokens[ $next ] ) || ! is_array( $tokens[ $next ] ) || T_STRING !== $tokens[ $next ][0] ) {
+                return false;
+            }
+            $names[] = $tokens[ $next ][1];
+        }
+        sort( $names, SORT_STRING );
+        sort( $expected, SORT_STRING );
+        return $names === $expected;
+    }
+
     public static function handshake(): OwnershipHandshake {
         static $instance = null;
         if ( null === $instance ) {
@@ -154,7 +199,8 @@ final class Foundation {
             $domains = array();
             foreach ( $dependencies as $name => $requires ) {
                 $domains[ $name ] = array(
-                    'implemented'  => false,
+                    'implemented'  => 'content' === $name && defined( 'TUOUGM_CORE_CONTENT_LOADED' )
+                        && TUOUGM_CORE_CONTENT_LOADED && is_readable( __DIR__ . '/content-compat.php' ),
                     'dependencies' => $requires,
                     'external'     => 'music' === $name ? array( 'acf' ) : array(),
                 );
@@ -162,7 +208,12 @@ final class Foundation {
 
             // These names are a preflight aid, never an ownership decision.
             $legacy = array(
-                'content' => array( 'tuougm_register_story_post_type', 'tuougm_register_music_cpts' ),
+                'content' => array(
+                    'create_post_type', 'tuougm_register_story_post_type', 'tuougm_register_story_category',
+                    'tuougm_register_story_timeline', 'tuougm_register_story_type',
+                    'tuougm_register_related_character', 'tuougm_register_related_location',
+                    'tuougm_register_music_cpts',
+                ),
                 'music' => array( 'tuougm_get_album_data', 'tuougm_get_track_data' ),
                 'membership' => array( 'tuougm_user_level', 'tuougm_save_user_levels' ),
                 'rest' => array( 'tuougm_music_track_detail', 'tuougm_player_catalog' ),
@@ -183,6 +234,50 @@ final class Foundation {
                         }
                     }
                     return false;
+                },
+                static function ( array $requested ) use ( $legacy ): array {
+                    if ( $requested !== array( 'content' ) || ! defined( 'TUOUGM_CORE_CONTENT_LOADED' )
+                        || ! TUOUGM_CORE_CONTENT_LOADED || ! is_readable( __DIR__ . '/content-compat.php' )
+                        || ! function_exists( 'add_action' ) || ! function_exists( 'did_action' ) ) {
+                        return array( 'content_implementation_unavailable' );
+                    }
+                    $wrapper_source = file_get_contents( __DIR__ . '/content-compat.php' );
+                    if ( false === $wrapper_source || ! Foundation::valid_wrapper_source( $wrapper_source, $legacy['content'] ) ) {
+                        return array( 'content_wrapper_unavailable' );
+                    }
+                    foreach ( array_merge( $legacy['content'], array( 'customize_post_archive', 'bind' ) ) as $function ) {
+                        if ( ! is_callable( __NAMESPACE__ . '\\Content\\' . $function ) ) {
+                            return array( 'content_implementation_unavailable' );
+                        }
+                    }
+                    if ( did_action( 'after_setup_theme' ) || did_action( 'init' ) ) {
+                        return array( 'late_claim' );
+                    }
+                    if ( has_action( 'after_setup_theme', 'TUOUGM\Core\Content\bind' ) !== false
+                        || has_filter( 'register_post_type_args', 'TUOUGM\Core\Content\customize_post_archive' ) !== false ) {
+                        return array( 'content_hook_conflict' );
+                    }
+                    foreach ( $legacy['content'] as $callback ) {
+                        if ( has_action( 'init', $callback ) !== false ) {
+                            return array( 'content_hook_conflict:' . $callback );
+                        }
+                    }
+                    foreach ( array( 'gallery', 'story', 'music_album', 'music_track' ) as $type ) {
+                        if ( post_type_exists( $type ) ) {
+                            return array( 'content_type_conflict:' . $type );
+                        }
+                    }
+                    foreach ( array( 'gallery-cat', 'story_category', 'story_timeline', 'story_type', 'related_character', 'related_location' ) as $taxonomy ) {
+                        if ( taxonomy_exists( $taxonomy ) ) {
+                            return array( 'content_taxonomy_conflict:' . $taxonomy );
+                        }
+                    }
+                    return array();
+                },
+                static function ( array $requested ): void {
+                    // All declarations and hook prerequisites have been checked.
+                    require_once __DIR__ . '/content-compat.php';
+                    add_action( 'after_setup_theme', 'TUOUGM\Core\Content\bind', 0 );
                 }
             );
         }

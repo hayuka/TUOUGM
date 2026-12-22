@@ -53,4 +53,40 @@ foreach ( array(
         check_case( $instance->claim( array( 'content' ), 1, 0, 'other' )['ok'], 'no residual ownership' );
     }
 }
+// Installation is deferred until every preflight check succeeds.
+$installed = 0;
+$late = true;
+$definitions = array(
+    'content' => array( 'implemented' => true, 'dependencies' => array(), 'external' => array() ),
+    'missing' => array( 'implemented' => false, 'dependencies' => array(), 'external' => array() ),
+);
+$h = new OwnershipHandshake(
+    $definitions, 1, 0, true,
+    static fn( string $name ): bool => false,
+    static fn( string $name ): bool => false,
+    static function ( array $domains ) use ( &$late ): array {
+        return $late ? array( 'late_claim' ) : array();
+    },
+    static function ( array $domains ) use ( &$installed ): void {
+        ++$installed;
+    }
+);
+check_case( $h->contract()['ready'] === array( 'content' ) && 0 === $installed, 'passive discovery' );
+check_case( ! $h->claim( array( 'content' ), 1, 0, 'theme' )['ok'] && 0 === $installed, 'late rejection' );
+$late = false;
+check_case( ! $h->claim( array( 'content', 'missing' ), 1, 0, 'theme' )['ok'] && 0 === $installed, 'atomic rejection' );
+check_case( $h->claim( array( 'content' ), 1, 0, 'theme' )['ok'] && 1 === $installed, 'installed once' );
+check_case( $h->claim( array( 'content' ), 1, 0, 'theme' )['ok'] && 1 === $installed, 'idempotent installation' );
+check_case( ! $h->claim( array( 'content' ), 1, 0, 'other' )['ok'] && 1 === $installed, 'conflicting owner' );
+
+$source = file_get_contents( dirname( __DIR__ ) . '/includes/content-compat.php' );
+$wrappers = array(
+    'create_post_type', 'tuougm_register_story_post_type', 'tuougm_register_story_category',
+    'tuougm_register_story_timeline', 'tuougm_register_story_type',
+    'tuougm_register_related_character', 'tuougm_register_related_location', 'tuougm_register_music_cpts',
+);
+check_case( \TUOUGM\Core\Foundation::valid_wrapper_source( $source, $wrappers ), 'complete wrapper source' );
+check_case( ! \TUOUGM\Core\Foundation::valid_wrapper_source( '<?php function x(', array( 'x' ) ), 'invalid source' );
+check_case( ! \TUOUGM\Core\Foundation::valid_wrapper_source( '<?php function x() {}', array( 'x', 'y' ) ), 'missing wrapper' );
+
 echo "Ownership handshake fixtures passed.\n";
