@@ -89,4 +89,12 @@ check_case( \TUOUGM\Core\Foundation::valid_wrapper_source( $source, $wrappers ),
 check_case( ! \TUOUGM\Core\Foundation::valid_wrapper_source( '<?php function x(', array( 'x' ) ), 'invalid source' );
 check_case( ! \TUOUGM\Core\Foundation::valid_wrapper_source( '<?php function x() {}', array( 'x', 'y' ) ), 'missing wrapper' );
 
+$music_source = file_get_contents( dirname( __DIR__ ) . '/includes/music-compat.php' );
+check_case( \TUOUGM\Core\Foundation::valid_wrapper_source(
+    $music_source, array( 'tuougm_get_album_data', 'tuougm_get_track_data', 'tuougm_player_catalog' )
+), 'complete music wrappers' );
+check_case( ! \TUOUGM\Core\Foundation::valid_wrapper_source(
+    $music_source, array( 'tuougm_get_album_data', 'tuougm_get_track_data' )
+), 'unexpected music wrapper' );
+
 echo "Ownership handshake fixtures passed.\n";
