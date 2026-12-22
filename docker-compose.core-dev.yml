@@ -1,0 +1,94 @@
+name: tuougm_core_dev
+
+x-wordpress-environment: &wordpress-environment
+  WORDPRESS_DB_HOST: db:3306
+  WORDPRESS_DB_NAME: tuougm_core_dev
+  WORDPRESS_DB_USER: tuougm_core_dev
+  WORDPRESS_DB_PASSWORD: ${CORE_DB_PASSWORD:?Set CORE_DB_PASSWORD in the private env file}
+  WORDPRESS_TABLE_PREFIX: wp_
+  WORDPRESS_AUTH_KEY: ${CORE_AUTH_KEY:?Set private development salts}
+  WORDPRESS_SECURE_AUTH_KEY: ${CORE_SECURE_AUTH_KEY:?Set private development salts}
+  WORDPRESS_LOGGED_IN_KEY: ${CORE_LOGGED_IN_KEY:?Set private development salts}
+  WORDPRESS_NONCE_KEY: ${CORE_NONCE_KEY:?Set private development salts}
+  WORDPRESS_AUTH_SALT: ${CORE_AUTH_SALT:?Set private development salts}
+  WORDPRESS_SECURE_AUTH_SALT: ${CORE_SECURE_AUTH_SALT:?Set private development salts}
+  WORDPRESS_LOGGED_IN_SALT: ${CORE_LOGGED_IN_SALT:?Set private development salts}
+  WORDPRESS_NONCE_SALT: ${CORE_NONCE_SALT:?Set private development salts}
+  WORDPRESS_CONFIG_EXTRA: |
+    define( 'WP_HOME', 'http://localhost:8089' );
+    define( 'WP_SITEURL', 'http://localhost:8089' );
+    define( 'WP_ENVIRONMENT_TYPE', 'local' );
+    define( 'DISABLE_WP_CRON', true );
+    define( 'AUTOMATIC_UPDATER_DISABLED', true );
+    define( 'DISALLOW_FILE_MODS', true );
+    define( 'WP_HTTP_BLOCK_EXTERNAL', true );
+    define( 'WP_ACCESSIBLE_HOSTS', 'wordpress' );
+
+x-wordpress-volumes: &wordpress-volumes
+  - core_wordpress:/var/www/html
+  - ./themes:/var/www/html/wp-content/themes:ro
+  - ./plugins:/var/www/html/wp-content/plugins:ro
+  - ./docker/core-dev/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+  - ./docker/core-dev/apache.conf:/etc/apache2/conf-enabled/zz-core-dev.conf:ro
+  - ./docker/core-dev/php.ini:/usr/local/etc/php/conf.d/zz-core-dev.ini:ro
+
+services:
+  wordpress:
+    image: wordpress@sha256:9b46af6a41fd0dcb2e5cf85033a6350d05010356847ede1cfcac5cf94292eb26
+    pull_policy: never
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: *wordpress-environment
+    volumes: *wordpress-volumes
+    networks: [core_private]
+  proxy:
+    image: httpd@sha256:32bd0639bcc4917ef1fd9363a1d9dd2dd9c498565118b062a10d51e43a5c3a24
+    pull_policy: never
+    depends_on: [wordpress]
+    command: ["httpd-foreground", "-c", "Include conf/extra/core-dev-proxy.conf"]
+    ports:
+      - "127.0.0.1:8089:80"
+    volumes:
+      - ./docker/core-dev/proxy.conf:/usr/local/apache2/conf/extra/core-dev-proxy.conf:ro
+    networks: [core_private, core_front]
+  db:
+    image: mysql@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    pull_policy: never
+    environment:
+      MYSQL_DATABASE: tuougm_core_dev
+      MYSQL_USER: tuougm_core_dev
+      MYSQL_PASSWORD: ${CORE_DB_PASSWORD:?Set CORE_DB_PASSWORD in the private env file}
+      MYSQL_ROOT_PASSWORD: ${CORE_DB_ROOT_PASSWORD:?Set CORE_DB_ROOT_PASSWORD in the private env file}
+    volumes:
+      - core_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql --protocol=TCP -h 127.0.0.1 -u root -e "SELECT 1" >/dev/null 2>&1']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks: [core_private]
+  cli:
+    image: wordpress@sha256:fc50189ac8d3256891d0d964f8d80cf62189eb6262f53c7fd8bfc40debd71029
+    pull_policy: never
+    profiles: [tools]
+    user: "33:33"
+    working_dir: /var/www/html
+    environment: *wordpress-environment
+    volumes:
+      - core_wordpress:/var/www/html
+      - ./themes:/var/www/html/wp-content/themes:ro
+      - ./plugins:/var/www/html/wp-content/plugins:ro
+      - ./docker/core-dev/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./docker/core-dev/php.ini:/usr/local/etc/php/conf.d/zz-core-dev.ini:ro
+    networks: [core_private]
+
+networks:
+  core_private:
+    internal: true
+  core_front: {}
+
+volumes:
+  core_wordpress:
+  core_db:
