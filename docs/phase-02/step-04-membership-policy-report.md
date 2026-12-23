@@ -42,6 +42,29 @@ These are existing limitations and remain outside this extraction.
 - Post, metadata, taxonomy, relationship, user and role fingerprints and stored rewrite configuration remained unchanged. Core was deactivated and the exact original plugin state and ordering restored. Legacy behavior was rechecked.
 - A focused log comparison found identical existing single.php category warnings at lines 19–20 in legacy and Core modes. No new PHP warning locations appeared.
 
-## Limitations
+## Prior verification limitations
 
 Authenticated end-to-end membership, profile saves and account-creation redirects were not tested. No user accounts or membership records were changed. Synthetic fixtures cover persistence decisions, not the authenticated WordPress form workflow. Production runtime compatibility remains unverified. No production or reference environment was modified. Security remediation and STEP 05 remain separate work.
+
+## STEP 04-A — Authenticated runtime verification
+
+Verified in the isolated Core development environment only. The original plugin state and ordering were restored after testing. Legacy and accepted Core ownership produced identical checked results.
+
+| Test | Expected | Legacy | Core |
+| --- | --- | --- | --- |
+| Registration | Create account, initialize default sin level to 1 or use cookie level, authenticate and redirect | Pass | Pass |
+| Duplicate registration | Reject existing username and email without creating another account | Pass | Pass |
+| Missing or empty metadata | Initialize sin level; retain independent membership level | Pass | Pass |
+| Existing metadata | Retain stored value over cookie | Pass | Pass |
+| Access code | Valid code persists the existing cookie and sin level behavior; invalid code preserves state | Pass | Pass |
+| Profile forms | Administrator can save each independent value through the WordPress form; unauthorized submission does not change values | Pass | Pass |
+| Profile hooks | Existing save hooks registered once at priority 10 | Pass | Pass |
+| Music authorization | Levels 0–3 filter player catalog and authorize Track Detail and existing shortcodes as before | Pass | Pass |
+| REST | Authorized and denied responses and no-store headers match; player responses match across modes | Pass | Pass |
+| Rollback | Deactivate Core and verify legacy behavior on the next request | Pass | Pass |
+
+The test used disposable accounts and real local WordPress form requests, session cookies and REST nonces. No credentials, codes, cookies or private user details are recorded. Optimized inline script data URIs were decoded only in the test harness to obtain the current session's nonce. Earlier harness attempts stopped on redirect and optimized-script parsing assumptions; those were corrected without application changes. Each attempt restored the plugin state and verified the existing data fingerprints.
+
+After the final run, only the six disposable accounts and their associated metadata were removed. Existing users, user metadata, role configuration, posts, post metadata, terms, relationships, relevant options and the exact active-plugin ordering matched their pre-test fingerprints. Fresh MySQL auto-increment values advanced by 6 for users and 100 for user metadata in the final run; earlier attempts also consumed IDs, and their exact cumulative counter deltas were not captured. No existing content was deleted or reassigned.
+
+Authenticated browser visual checks and physical-device checks were not performed in this task. Existing security limitations noted above remain unchanged. No application, production or reference environment changes were made.
