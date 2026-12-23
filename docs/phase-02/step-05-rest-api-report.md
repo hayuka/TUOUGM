@@ -48,3 +48,45 @@ Disable Core or revert this change as a unit to restore the legacy routes and th
 ## Existing limitations and remaining verification
 
 The existing client-controlled sin_level and direct audio/native REST exposure remain outside this extraction. No authorization policy or delivery mechanism was changed. Production compatibility and physical-device verification remain pending. A full browser run against a deployed HTTP instance of the new PHP remains for an environment with the worktree mounted; this task did not alter running mounts or start duplicate services. No production or reference environment was accessed.
+
+
+## STEP 05-A — HTTP runtime verification (blocked pending approval)
+
+### Environment and authorization
+
+The reviewed application source is commit `042034265cadab51f0f8de6ef783ca0442ee69cb` on `core/step-05-rest-api`. The running `tuougm_core_dev` WordPress container instead bind-mounts the themes and plugins from `TUOUGM-core-step-01`, currently at the STEP 04 branch. The mounted PHP hashes differ from the reviewed source. No source mount, container, volume or plugin state was changed. No database writes were requested; full data fingerprints were not collected for this read-only investigation.
+
+The development proxy binds only 127.0.0.1:8089. Its fixed target is `http://wordpress/`, with forward proxying off. WordPress and MySQL share the internal `tuougm_core_dev_core_private` network. The proxy also uses `tuougm_core_dev_core_front`. The named volumes are `tuougm_core_dev_core_wordpress` and `tuougm_core_dev_core_db`. Database name, server identity, home URL and active theme matched the approved development environment. Core was inactive. PHP 8.3.37 and WordPress 7.1.5 were observed. No reference or production service was accessed.
+
+### Actual HTTP baseline
+
+Read-only requests to the **currently mounted legacy implementation** returned the following. These are not results for the reviewed STEP 05 PHP.
+
+| Request | HTTP | Cache-Control |
+| --- | --- | --- |
+| Guest player | 200 | private, no-store, max-age=0 |
+| Authorized detail, ja and en_US | 200 | private, no-store, max-age=0 |
+| Invalid locale or missing arguments | 400 | absent |
+| Invalid REST nonce | 403 | no-cache, must-revalidate, max-age=0, no-store, private |
+| Nonexistent detail | 404 | private, no-store, max-age=0 |
+
+The guest player and detail JSON keys matched their legacy contracts. The actual reviewed Core HTTP responses, authenticated levels 0–3, valid/missing nonces, HTTP 503, single route registration, deactivation fallback and browser integration remain unverified in this phase. The earlier STEP 05 process-overlay and intercepted-browser results do not substitute for these tests.
+
+### Renderer exception defect
+
+A standalone PHP fixture executed the exact reviewed theme renderer and Core rendering adapter with a template stub that emitted a sentinel and then threw. The output-buffer level was 1 before invocation and 2 afterward; the partial sentinel remained in the open buffer. Core returned a WP_Error with status 503, but the theme never reached `ob_get_clean()` at `functions.php:361`. Core catches the exception at `includes/rest.php:59` without closing the buffer. This creates a risk of partial HTML contaminating the HTTP JSON response. The fixture is not an HTTP test, and no claim is made about the actual HTTP body until the reviewed source can be served.
+
+Proposed minimal correction, subject to PM/OWNER approval, is to capture the initial buffer level in the theme renderer and use `try/finally` to close all buffers opened above that level on both success and failure. Read the rendered contents before cleanup on success. Let the exception propagate to the existing Core catch, which returns the approved 503. Do not change authorization or response contracts. No application correction has been applied.
+
+### Proposed isolated HTTP procedure — approval required
+
+1. Verify the clean reviewed source, original Compose project identity, database identity, volume names, current plugin ordering, and data fingerprints. Preserve the private original environment file without printing its values. Record the original mounts and pinned images.
+2. Prepare a private temporary Compose override changing only the WordPress themes/plugins bind sources to the reviewed STEP 05 worktree, keeping their existing read-only destinations. Keep the original project, volumes, networks, image digests, PHP/Apache settings, MU guards and loopback proxy binding. Validate the merged configuration with `config --quiet` and inspect the resolved mount targets without printing secrets.
+3. After OWNER approval, recreate only the development WordPress service using the original Compose file plus the override, the same project name and private environment file, `up -d --no-deps --no-build --pull never wordpress`. This briefly interrupts development HTTP. Check proxy DNS/health; if it cannot reconnect, stop and use the separately approved proxy restart/recreation contingency. Do not restart or recreate the database.
+4. Verify mounted file hashes and the environment identity again. Follow STEP 04-A for disposable accounts, fingerprints and counters. Temporarily activate Core, test both routes over real HTTP with cookie nonces and levels 0–3, then restore the exact original plugin state and ordering. Delete only the disposable accounts. Do not alter music or membership data belonging to existing users.
+5. To test missing, invalid and throwing renderers over HTTP without changing application files, request approval for a temporary development-only MU test fixture mounted read-only. Gate it on the verified development identity and an ephemeral private token, never commit the token, and remove the fixture after testing. Record buffer levels and check JSON, 503, no-store and authorization precedence without logging private content. Use a clean browser profile against actual HTTP for modal, retry, standalone navigation, playback, language and Swup checks.
+6. Roll back by removing the override and fixture from the Compose invocation and recreating only the development WordPress service with the original configuration and same volumes. Check original mounts, proxy health, legacy HTTP behavior, plugin ordering and fingerprints. No volume removal, database restore, rewrite flush or image pull is part of this procedure. Stop on any identity or integrity mismatch.
+
+### Current outcome
+
+No infrastructure or application changes were made, no test accounts were created, and no plugin state was changed. No auto-increment counters were reset. Actual new-code HTTP and browser testing is blocked pending OWNER approval of the environment procedure and renderer correction. Authenticated visual and physical-device verification remain deferred. No merge or deployment was performed.
