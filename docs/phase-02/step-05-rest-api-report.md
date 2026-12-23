@@ -90,3 +90,41 @@ Proposed minimal correction, subject to PM/OWNER approval, is to capture the ini
 ### Current outcome
 
 No infrastructure or application changes were made, no test accounts were created, and no plugin state was changed. No auto-increment counters were reset. Actual new-code HTTP and browser testing is blocked pending OWNER approval of the environment procedure and renderer correction. Authenticated visual and physical-device verification remain deferred. No merge or deployment was performed.
+
+
+## STEP 05-A-R1 — Corrected renderer and actual HTTP verification
+
+### Correction and automated regression
+
+The theme renderer now records the initial output-buffer level, captures successful HTML, and uses `finally` to discard only buffers opened above that level. Exceptions propagate to the existing Core handler. Pre-existing buffers and their contents are preserved. Authorization, response schemas, shared templates and player code were not changed.
+
+`plugins/tuougm-core/tests/renderer-buffer-test.php` exercises the actual theme callback and Core response with isolated WordPress stubs. Success, missing/invalid renderers, exceptions before and after output, nested buffers, pre-existing buffers, non-disclosure and authorization before rendering passed. These are synthetic regression tests, separate from the HTTP tests below.
+
+### Approved environment and actual HTTP results
+
+The approved temporary read-only source mounts served the corrected PHP through the isolated WordPress server at localhost:8089. The original project, pinned images, named volumes, internal networks, loopback proxy and outbound safeguards were retained. Only the development WordPress service was recreated. The temporary MU fixture was gated by an ephemeral private token and the development identity, mounted read-only, and had no effect on ordinary requests.
+
+Actual HTTP responses were compared between Legacy and Core on the same dataset, including guest and authenticated levels 0–3, missing membership metadata, valid/invalid/missing nonces, public/restricted content, invalid IDs, relationships and locales, and Japanese/English rendering. Full response values and types matched for the tested cases, including all 12 albums and 64 unique tracks (68 album-track references). Each route had one registered endpoint. Legacy behavior was verified again after deactivation.
+
+| Case | Actual HTTP | Cache-Control |
+| --- | --- | --- |
+| Guest player/detail success | 200 | private, no-store, max-age=0 |
+| Authenticated success | 200 | no-cache, must-revalidate, max-age=0, no-store, private |
+| Invalid arguments or locale | 400 | absent in the tested response |
+| Invalid REST nonce | 403 | no-cache, must-revalidate, max-age=0, no-store, private |
+| Nonexistent, mismatched or unauthorized detail | 404 | matched Legacy for the same request |
+| Missing, invalid or throwing renderer | 503 | private, no-store policy; authenticated HTTP headers include WordPress no-cache directives |
+
+The temporary fixture verified missing/invalid renderers and exceptions before output, after partial output and with nested buffers. Each failure returned valid JSON without partial HTML or exception details. Buffer levels and pre-existing contents were preserved. Denied requests retained their 404 behavior and did not invoke the renderer.
+
+### Browser integration
+
+A clean headless Chrome profile used actual HTTP responses without interception. Player initialization, distinct album and track selection, audio Range responses, previous/next, repeat back to the first track, embedded playback, modal navigation, intentional 503 handling, retry after recovery, standalone navigation, English presentation, Swup continuity and browser back/forward passed. The final run observed seven audio 206 responses, five REST 200 responses and one intentional REST 503. There were no JavaScript exceptions; the one network console error was the intentional 503. Earlier test attempts selected the already-playing album or clicked an already-playing track, which toggles playback; the final run selected a distinct album and verified actual track IDs in the audio element.
+
+Authenticated visual review and physical-device verification remain deferred to STEP 08. Production compatibility was not tested.
+
+### Integrity, cleanup and restoration
+
+Three disposable accounts were created across the HTTP test attempts and removed with their associated metadata. User and usermeta auto-increment counters advanced by 3 and 48 respectively; counters were not reset. Existing post, metadata, taxonomy, user, role and relevant option fingerprints and the exact active-plugin state/order matched the pre-test snapshot. No existing accounts or music content were changed.
+
+The original WordPress source mounts and hashes were restored. The database and proxy retained their original container identities and images; the recreated WordPress container retained its original image. Legacy HTTP behavior was checked after restoration. The fixture was no longer loaded, and the private temporary fixture, token and overrides were removed. No reference or production environment was accessed or changed.

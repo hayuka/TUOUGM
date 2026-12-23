@@ -356,9 +356,16 @@ if ( $tuougm_core_membership_claimed ) {
     // Core supplies authorized context; the theme owns the shared HTML.
     add_filter( 'tuougm_core_track_detail_renderer', static function () {
         return static function ( array $context ) {
+            $initial_level = ob_get_level();
             ob_start();
-            $loaded = get_template_part( 'template-parts/music/track-detail', null, $context );
-            $html = ob_get_clean();
+            try {
+                $loaded = get_template_part( 'template-parts/music/track-detail', null, $context );
+                $html = ob_get_contents();
+            } finally {
+                while ( ob_get_level() > $initial_level ) {
+                    ob_end_clean();
+                }
+            }
             return false === $loaded ? new WP_Error( 'tuougm_renderer_unavailable' ) : $html;
         };
     } );
