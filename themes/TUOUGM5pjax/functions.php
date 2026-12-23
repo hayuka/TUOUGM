@@ -345,13 +345,24 @@ add_action( 'wp_terms_checklist_args', 'lig_wp_category_terms_checklist_no_top' 
 
 $tuougm_core_membership_claimed = ( static function (): bool {
     $contract = tuougm_theme_core_contract();
-    $domains = array( 'content', 'membership', 'music' );
+    $domains = array( 'content', 'membership', 'music', 'rest' );
     if ( ! $contract || array_diff( $domains, $contract['ready'] ) ) {
         return false;
     }
     $claim = tuougm_core_claim( $domains, 1, 0 );
     return ! empty( $claim['ok'] ) && $domains === $claim['claimed'];
 } )();
+if ( $tuougm_core_membership_claimed ) {
+    // Core supplies authorized context; the theme owns the shared HTML.
+    add_filter( 'tuougm_core_track_detail_renderer', static function () {
+        return static function ( array $context ) {
+            ob_start();
+            $loaded = get_template_part( 'template-parts/music/track-detail', null, $context );
+            $html = ob_get_clean();
+            return false === $loaded ? new WP_Error( 'tuougm_renderer_unavailable' ) : $html;
+        };
+    } );
+}
 if ( ! $tuougm_core_membership_claimed ) {
     require get_template_directory() . '/inc/content-legacy.php';
     require get_template_directory() . '/inc/membership-legacy.php';
@@ -615,7 +626,9 @@ add_action(
 if ( ! $tuougm_core_membership_claimed ) {
     require_once get_template_directory() . '/inc/music-data.php';
 }
-require_once get_template_directory() . '/inc/music-track-detail.php';
+if ( ! $tuougm_core_membership_claimed ) {
+    require_once get_template_directory() . '/inc/music-track-detail.php';
+}
 
 
 /*---------------------------------------------
@@ -660,6 +673,7 @@ function tuougm_player_catalog() {
 
 
 
+if ( ! $tuougm_core_membership_claimed ) {
 add_action('rest_api_init', function() {
     register_rest_route('tuougm/v1', '/player', [
         'methods' => 'GET',
@@ -684,6 +698,7 @@ add_action('rest_api_init', function() {
         },
     ]);
 });
+}
 require_once get_template_directory() . '/inc/tuougm-track-inserter.php';
 require_once get_template_directory() . '/inc/tuougm-shortcode-inserter.php';
 
