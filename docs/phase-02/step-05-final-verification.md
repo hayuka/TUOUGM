@@ -41,7 +41,7 @@ The MEMBERS template distinguishes the `sin_level` unlock levels from the `membe
 
 - LEVEL 04 is a valid MEMBERS unlock level. The template defines four unlock codes and compares `sin_level` with levels 1–4. The admin SIN LEVEL field accepts numeric values. STEP 05 player and detail authorization instead uses `membership_level`; LEVEL 04 alone does not grant music clearance.
 - CLASS 01 and CLASS 02 are applicable membership classes. The MEMBERS template labels values 1 and 2 MEMBER and SUPPORTER, with CLASS 01 and CLASS 02 content. The admin select uses different display labels for values 2 and 3 (ARCHIVIST and KEEPER). These existing labels were preserved.
-- The visual runs covered membership values 0–3 with matching test `sin_level` values. CLASS 01–02 presentation was included in those viewport captures. Independent combinations of the two values, each class's full expanded content, and the LEVEL 04 unlock flow were not tested in this final pass.
+- The visual runs covered membership values 0–3 with matching test `sin_level` values. CLASS 01–02 presentation was included in those viewport captures. Independent combinations and the LEVEL 04 unlock flow were verified in the subsequent membership coverage closure below.
 - No distinct level-1 or level-2 music albums were present in the tested dataset. Access at those levels was checked against public and level-3 restricted albums. No level-4 album or membership class was established by the dataset or the class selector. The implementation accepts integer membership values, but value 4 has no named class in these UI mappings. Testing a future level-4 music entitlement would require an approved fixture or suitable existing content.
 
 ## Local access for OWNER review
@@ -64,6 +64,18 @@ An iPhone cannot use the Mac's localhost address. Use an explicitly approved LAN
 6. Switch to another app and lock the screen. Check track completion, next track and lock-screen controls, then return to Safari. Record any failure and time without sharing cookies or credentials.
 7. Record results and obtain OWNER approval before merge or deployment. Recheck public HTTPS and production-specific behavior only after an independently approved release.
 
+
+## Membership coverage closure
+
+The isolated HTTP comparison now covers all 12 combinations of SIN LEVEL 01–04 and named membership classes 01–03, plus four class-zero boundary cases, in both Legacy and Core. Test metadata was set only on a disposable account. Each combination checked the rendered lock states, class sections, and restricted Track Detail authorization. The rendered section text and reference fingerprints matched between modes for all 16 combinations.
+
+- LEVEL 04 was independently unlocked through the normal access-code form in both modes. The cookie and persisted SIN level changed to 4 while membership class remained 1. An invalid submission preserved both values. The level-4 partial currently contains placeholder text, so this verifies the unlock and rendering path, not a substantive level-4 asset.
+- CLASS 01 and 02 were checked independently of SIN level. Class-zero boundary behavior and CLASS 03 were also checked. Restricted music returned 404 in the 12 lower-class cases and 200 in the four class-3 cases per mode.
+- Locked LEVEL 02 and 03 sections contain preview text and links. In the tested responses, their references did not overlap with the corresponding unlocked section references. LEVEL 04 returned its locked placeholder until unlocked. This comparison does not prove that every underlying media URL is protected.
+- Existing limitations remain. The legacy guest SIN level can be read from a client-controlled cookie, and direct media URLs may be publicly accessible. No cookie manipulation or direct restricted-media retrieval was performed. Full server-side media protection and a security redesign remain outside this task.
+
+The original plugin ordering, source mounts and existing-data fingerprints were restored and verified. Four disposable accounts across test attempts were removed; user and usermeta auto-increment counters advanced by 4 and 68. Counters were not reset. No application code was changed. Physical iPhone verification remains pending.
+
 ## Remaining decisions
 
-No regression was found in the tested scenarios. Production runtime execution and physical-device checks remain unverified. PR #48 remains draft pending OWNER approval. No STEP 06 work was started.
+No regression was found in the tested scenarios. See the membership coverage closure for access-control limitations. Production runtime execution and physical-device checks remain unverified. PR #48 remains draft pending OWNER approval. No STEP 06 work was started.
