@@ -202,7 +202,9 @@ final class Foundation {
                     'implemented'  => ( 'content' === $name && defined( 'TUOUGM_CORE_CONTENT_LOADED' )
                         && TUOUGM_CORE_CONTENT_LOADED && is_readable( __DIR__ . '/content-compat.php' ) )
                         || ( 'music' === $name && defined( 'TUOUGM_CORE_MUSIC_LOADED' )
-                        && TUOUGM_CORE_MUSIC_LOADED && is_readable( __DIR__ . '/music-compat.php' ) ),
+                        && TUOUGM_CORE_MUSIC_LOADED && is_readable( __DIR__ . '/music-compat.php' ) )
+                        || ( 'membership' === $name && defined( 'TUOUGM_CORE_MEMBERSHIP_LOADED' )
+                        && TUOUGM_CORE_MEMBERSHIP_LOADED && is_readable( __DIR__ . '/membership-compat.php' ) ),
                     'dependencies' => $requires,
                     'external'     => 'music' === $name ? array( 'acf' ) : array(),
                 );
@@ -217,7 +219,10 @@ final class Foundation {
                     'tuougm_register_music_cpts',
                 ),
                 'music' => array( 'tuougm_get_album_data', 'tuougm_get_track_data', 'tuougm_player_catalog' ),
-                'membership' => array( 'tuougm_user_level', 'tuougm_save_user_levels' ),
+                'membership' => array(
+                    'tuougm_get_level', 'tuougm_get_membership_level', 'tuougm_save_user_levels',
+                    'tuougm_player_access_level', 'tuougm_process_access_code', 'tuougm_initialize_registration_level',
+                ),
                 'rest' => array( 'tuougm_music_track_detail' ),
                 'shortcodes' => array( 'tuougm_track_inserter_shortcode', 'tuougm_album_inserter_shortcode' ),
                 'admin' => array( 'tuougm_track_inserter_media_button', 'tuougm_shortcode_inserter_media_button' ),
@@ -238,62 +243,96 @@ final class Foundation {
                     return false;
                 },
                 static function ( array $requested ) use ( $legacy ): array {
-                    if ( $requested !== array( 'content', 'music' ) || ! defined( 'TUOUGM_CORE_CONTENT_LOADED' )
-                        || ! TUOUGM_CORE_CONTENT_LOADED || ! is_readable( __DIR__ . '/content-compat.php' )
-                        || ! function_exists( 'add_action' ) || ! function_exists( 'did_action' ) ) {
-                        return array( 'content_implementation_unavailable' );
+                    if ( ! function_exists( 'add_action' ) || ! function_exists( 'did_action' )
+                        || did_action( 'after_setup_theme' ) || did_action( 'init' ) ) {
+                        return array( 'late_or_unavailable_claim' );
                     }
-                    $wrapper_source = file_get_contents( __DIR__ . '/content-compat.php' );
-                    if ( false === $wrapper_source || ! Foundation::valid_wrapper_source( $wrapper_source, $legacy['content'] ) ) {
-                        return array( 'content_wrapper_unavailable' );
-                    }
-                    foreach ( array_merge( $legacy['content'], array( 'customize_post_archive', 'bind' ) ) as $function ) {
-                        if ( ! is_callable( __NAMESPACE__ . '\\Content\\' . $function ) ) {
+                    if ( in_array( 'content', $requested, true ) ) {
+                        if ( ! defined( 'TUOUGM_CORE_CONTENT_LOADED' ) || ! TUOUGM_CORE_CONTENT_LOADED
+                            || ! is_readable( __DIR__ . '/content-compat.php' ) ) {
                             return array( 'content_implementation_unavailable' );
                         }
-                    }
-                    if ( did_action( 'after_setup_theme' ) || did_action( 'init' ) ) {
-                        return array( 'late_claim' );
-                    }
-                    if ( has_action( 'after_setup_theme', 'TUOUGM\Core\Content\bind' ) !== false
-                        || has_filter( 'register_post_type_args', 'TUOUGM\Core\Content\customize_post_archive' ) !== false ) {
-                        return array( 'content_hook_conflict' );
-                    }
-                    foreach ( $legacy['content'] as $callback ) {
-                        if ( has_action( 'init', $callback ) !== false ) {
-                            return array( 'content_hook_conflict:' . $callback );
+                        $source = file_get_contents( __DIR__ . '/content-compat.php' );
+                        if ( false === $source || ! Foundation::valid_wrapper_source( $source, $legacy['content'] ) ) {
+                            return array( 'content_wrapper_unavailable' );
+                        }
+                        foreach ( array_merge( $legacy['content'], array( 'customize_post_archive', 'bind' ) ) as $function ) {
+                            if ( ! is_callable( __NAMESPACE__ . '\\Content\\' . $function ) ) {
+                                return array( 'content_implementation_unavailable' );
+                            }
+                        }
+                        if ( has_action( 'after_setup_theme', 'TUOUGM\Core\Content\bind' ) !== false
+                            || has_filter( 'register_post_type_args', 'TUOUGM\Core\Content\customize_post_archive' ) !== false ) {
+                            return array( 'content_hook_conflict' );
+                        }
+                        foreach ( $legacy['content'] as $callback ) {
+                            if ( has_action( 'init', $callback ) !== false ) {
+                                return array( 'content_hook_conflict:' . $callback );
+                            }
+                        }
+                        foreach ( array( 'gallery', 'story', 'music_album', 'music_track' ) as $type ) {
+                            if ( post_type_exists( $type ) ) {
+                                return array( 'content_type_conflict:' . $type );
+                            }
+                        }
+                        foreach ( array( 'gallery-cat', 'story_category', 'story_timeline', 'story_type', 'related_character', 'related_location' ) as $taxonomy ) {
+                            if ( taxonomy_exists( $taxonomy ) ) {
+                                return array( 'content_taxonomy_conflict:' . $taxonomy );
+                            }
                         }
                     }
-                    foreach ( array( 'gallery', 'story', 'music_album', 'music_track' ) as $type ) {
-                        if ( post_type_exists( $type ) ) {
-                            return array( 'content_type_conflict:' . $type );
-                        }
-                    }
-                    foreach ( array( 'gallery-cat', 'story_category', 'story_timeline', 'story_type', 'related_character', 'related_location' ) as $taxonomy ) {
-                        if ( taxonomy_exists( $taxonomy ) ) {
-                            return array( 'content_taxonomy_conflict:' . $taxonomy );
-                        }
-                    }
-                    if ( ! defined( 'TUOUGM_CORE_MUSIC_LOADED' ) || ! TUOUGM_CORE_MUSIC_LOADED
-                        || ! is_readable( __DIR__ . '/music-compat.php' ) || ! function_exists( 'get_field' ) ) {
-                        return array( 'music_implementation_unavailable' );
-                    }
-                    $music_source = file_get_contents( __DIR__ . '/music-compat.php' );
-                    if ( false === $music_source || ! Foundation::valid_wrapper_source( $music_source, $legacy['music'] ) ) {
-                        return array( 'music_wrapper_unavailable' );
-                    }
-                    foreach ( array_merge( $legacy['music'], array( 'resolve_audio_reference' ) ) as $function ) {
-                        if ( ! is_callable( __NAMESPACE__ . '\\Music\\' . $function ) ) {
+                    if ( in_array( 'music', $requested, true ) ) {
+                        if ( ! defined( 'TUOUGM_CORE_MUSIC_LOADED' ) || ! TUOUGM_CORE_MUSIC_LOADED
+                            || ! is_readable( __DIR__ . '/music-compat.php' ) || ! function_exists( 'get_field' ) ) {
                             return array( 'music_implementation_unavailable' );
+                        }
+                        $source = file_get_contents( __DIR__ . '/music-compat.php' );
+                        if ( false === $source || ! Foundation::valid_wrapper_source( $source, $legacy['music'] ) ) {
+                            return array( 'music_wrapper_unavailable' );
+                        }
+                        foreach ( array_merge( $legacy['music'], array( 'resolve_audio_reference' ) ) as $function ) {
+                            if ( ! is_callable( __NAMESPACE__ . '\\Music\\' . $function ) ) {
+                                return array( 'music_implementation_unavailable' );
+                            }
+                        }
+                    }
+                    if ( in_array( 'membership', $requested, true ) ) {
+                        if ( ! defined( 'TUOUGM_CORE_MEMBERSHIP_LOADED' ) || ! TUOUGM_CORE_MEMBERSHIP_LOADED
+                            || ! is_readable( __DIR__ . '/membership-compat.php' ) ) {
+                            return array( 'membership_implementation_unavailable' );
+                        }
+                        $source = file_get_contents( __DIR__ . '/membership-compat.php' );
+                        if ( false === $source || ! Foundation::valid_wrapper_source( $source, $legacy['membership'] ) ) {
+                            return array( 'membership_wrapper_unavailable' );
+                        }
+                        foreach ( $legacy['membership'] as $function ) {
+                            if ( ! is_callable( __NAMESPACE__ . '\\Membership\\' . $function ) ) {
+                                return array( 'membership_implementation_unavailable' );
+                            }
+                        }
+                        // The theme retains profile hooks. Reject duplicate save bindings.
+                        foreach ( array( 'personal_options_update', 'edit_user_profile_update' ) as $hook ) {
+                            if ( has_action( $hook, 'tuougm_save_user_levels' ) !== false ) {
+                                return array( 'membership_hook_conflict:' . $hook );
+                            }
                         }
                     }
                     return array();
                 },
                 static function ( array $requested ): void {
-                    // All declarations and hook prerequisites have been checked.
-                    require_once __DIR__ . '/content-compat.php';
-                    require_once __DIR__ . '/music-compat.php';
-                    add_action( 'after_setup_theme', 'TUOUGM\Core\Content\bind', 0 );
+                    // Install only after every requested domain passes preflight.
+                    if ( in_array( 'content', $requested, true ) ) {
+                        require_once __DIR__ . '/content-compat.php';
+                    }
+                    if ( in_array( 'music', $requested, true ) ) {
+                        require_once __DIR__ . '/music-compat.php';
+                    }
+                    if ( in_array( 'membership', $requested, true ) ) {
+                        require_once __DIR__ . '/membership-compat.php';
+                    }
+                    if ( in_array( 'content', $requested, true ) ) {
+                        add_action( 'after_setup_theme', 'TUOUGM\Core\Content\bind', 0 );
+                    }
                 }
             );
         }

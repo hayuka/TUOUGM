@@ -343,17 +343,18 @@ add_action( 'wp_terms_checklist_args', 'lig_wp_category_terms_checklist_no_top' 
  * カスタム投稿追加
  *--------------------------------------------*/ 
 
-$tuougm_core_content_music_claimed = ( static function (): bool {
+$tuougm_core_membership_claimed = ( static function (): bool {
     $contract = tuougm_theme_core_contract();
-    $domains = array( 'content', 'music' );
+    $domains = array( 'content', 'membership', 'music' );
     if ( ! $contract || array_diff( $domains, $contract['ready'] ) ) {
         return false;
     }
     $claim = tuougm_core_claim( $domains, 1, 0 );
     return ! empty( $claim['ok'] ) && $domains === $claim['claimed'];
 } )();
-if ( ! $tuougm_core_content_music_claimed ) {
+if ( ! $tuougm_core_membership_claimed ) {
     require get_template_directory() . '/inc/content-legacy.php';
+    require get_template_directory() . '/inc/membership-legacy.php';
 }
 
 function tuougm_story_request_filter($query_vars) {
@@ -604,31 +605,14 @@ add_action(
     'tuougm_save_user_levels'
 );
 
-function tuougm_save_user_levels($user_id){
 
-    if(!current_user_can('manage_options')){
-        return;
-    }
-
-    update_user_meta(
-        $user_id,
-        'sin_level',
-        intval($_POST['sin_level'] ?? 1)
-    );
-
-    update_user_meta(
-        $user_id,
-        'membership_level',
-        intval($_POST['membership_level'] ?? 1)
-    );
-}
 
 
 
 /*---------------------------------------------
  * TUOUGM MUSIC DATA
  *---------------------------------------------*/
-if ( ! $tuougm_core_content_music_claimed ) {
+if ( ! $tuougm_core_membership_claimed ) {
     require_once get_template_directory() . '/inc/music-data.php';
 }
 require_once get_template_directory() . '/inc/music-track-detail.php';
@@ -639,7 +623,7 @@ require_once get_template_directory() . '/inc/music-track-detail.php';
  * 会員レベルに応じてプレイヤーへ返すアルバムを絞り込む
  * access: 0=PUBLIC / 1=MEMBER / 2=SUPPORTER / 3=PREMIUM
  *---------------------------------------------*/
-if ( ! $tuougm_core_content_music_claimed ) {
+if ( ! $tuougm_core_membership_claimed ) {
 function tuougm_player_catalog() {
 
     $albums = [];
@@ -674,13 +658,7 @@ function tuougm_player_catalog() {
 }
 }
 
-function tuougm_player_access_level() {
-    if (!is_user_logged_in()) {
-        return 0;
-    }
 
-    return max(0, intval(get_user_meta(get_current_user_id(), 'membership_level', true)));
-}
 
 add_action('rest_api_init', function() {
     register_rest_route('tuougm/v1', '/player', [

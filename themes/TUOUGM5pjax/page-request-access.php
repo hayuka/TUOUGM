@@ -32,15 +32,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
         );
 		
         if(!is_wp_error($user_id)){
-			$level = 1;
-			if(isset($_COOKIE['sin_level'])){
-				$level = intval($_COOKIE['sin_level']);
-			}
-            update_user_meta(
-                $user_id,
-                'sin_level',
-                $level
-            );
+			tuougm_initialize_registration_level( $user_id );
             $success = true;
 			wp_set_current_user($user_id);
 			wp_set_auth_cookie($user_id);
