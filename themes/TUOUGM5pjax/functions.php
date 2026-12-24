@@ -345,7 +345,8 @@ add_action( 'wp_terms_checklist_args', 'lig_wp_category_terms_checklist_no_top' 
 
 $tuougm_core_membership_claimed = ( static function (): bool {
     $contract = tuougm_theme_core_contract();
-    $domains = array( 'content', 'membership', 'music', 'rest' );
+    $domains = array( 'content', 'membership', 'music', 'rest', 'shortcodes', 'admin' );
+    sort( $domains, SORT_STRING );
     if ( ! $contract || array_diff( $domains, $contract['ready'] ) ) {
         return false;
     }
@@ -431,6 +432,7 @@ add_filter('request', 'tuougm_story_request_filter');
 /*---------------------------------------------
  * 管理画面カスタマイズ
  *--------------------------------------------*/ 
+if ( ! $tuougm_core_membership_claimed ) {
 add_action(
     'show_user_profile',
     'tuougm_user_level'
@@ -474,6 +476,9 @@ function tuougm_user_level($user){
 <?php
 }
 
+
+}
+
 add_filter('wp_mail_from', function() {
     return 'info@zakubaka.com';
 });
@@ -482,6 +487,7 @@ add_filter('wp_mail_from_name', function() {
     return 'TUOUGM';
 });
 
+if ( ! $tuougm_core_membership_claimed ) {
 /**
  * SIN LEVEL カラム追加
  */
@@ -627,6 +633,9 @@ add_action(
 
 
 
+
+}
+
 /*---------------------------------------------
  * TUOUGM MUSIC DATA
  *---------------------------------------------*/
@@ -706,7 +715,22 @@ add_action('rest_api_init', function() {
     ]);
 });
 }
-require_once get_template_directory() . '/inc/tuougm-track-inserter.php';
+if ( $tuougm_core_membership_claimed ) {
+    add_filter( 'tuougm_core_music_shortcode_renderer', static function () {
+        return static function ( array $context ): string {
+            $album = 'album' === $context['kind'];
+            return sprintf(
+                $album
+                    ? '<p class="mbtn_wrap"><button type="button" class="tuougm-track-trigger tuougm-album-trigger" data-player-album="%1$d" aria-label="アルバム「%2$s」を再生"><span class="tuougm-track-trigger__icon" aria-hidden="true">▶</span><span class="tuougm-track-trigger__title">%3$s</span></button></p>'
+                    : '<p class="mbtn_wrap"><button type="button" class="tuougm-track-trigger" data-player-track="%1$d" aria-label="%2$sを再生"><span class="tuougm-track-trigger__icon" aria-hidden="true">▶</span><span class="tuougm-track-trigger__title">%3$s</span></button></p>',
+                $context['id'], esc_attr( $context['title'] ), esc_html( $context['title'] )
+            );
+        };
+    } );
+}
+if ( ! $tuougm_core_membership_claimed ) {
+    require_once get_template_directory() . '/inc/tuougm-track-inserter.php';
+}
 require_once get_template_directory() . '/inc/tuougm-shortcode-inserter.php';
 
 /** Load frontend assets through WordPress dependency management. */
