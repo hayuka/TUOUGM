@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TUOUGM Core
  * Description: Passive ownership and compatibility foundation for TUOUGM.
- * Version: 0.6.0
+ * Version: 0.7.0
  * Requires at least: 7.1.5
  * Requires PHP: 8.3
  * Text Domain: tuougm-core
@@ -42,7 +42,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         return;
     }
 
-    define( 'TUOUGM_CORE_VERSION', '0.6.0' );
+    define( 'TUOUGM_CORE_VERSION', '0.7.0' );
     define( 'TUOUGM_CORE_CONTRACT_MAJOR', 1 );
     define( 'TUOUGM_CORE_CONTRACT_MINOR', 0 );
 
@@ -134,6 +134,25 @@ if ( ! defined( 'ABSPATH' ) ) {
             }
         } catch ( ParseError $error ) {
             // Keep legacy REST ownership available.
+        }
+    }
+    // Routing definitions are passive until the complete claim is accepted.
+    $routing_functions = array( 'bogo_localizable_post_types', 'get_track_language_url',
+        'prepend_english_track_rewrite_rule', 'story_request_filter', 'bind' );
+    $routing_collision = defined( 'TUOUGM_CORE_ROUTING_LOADED' );
+    foreach ( $routing_functions as $function ) {
+        $routing_collision = $routing_collision || function_exists( 'TUOUGM\\Core\\Routing\\' . $function );
+    }
+    if ( ! $routing_collision && is_readable( __DIR__ . '/includes/routing.php' ) ) {
+        try {
+            require_once __DIR__ . '/includes/routing.php';
+            $routing_valid = true;
+            foreach ( $routing_functions as $function ) {
+                $routing_valid = $routing_valid && is_callable( 'TUOUGM\\Core\\Routing\\' . $function );
+            }
+            if ( $routing_valid ) { define( 'TUOUGM_CORE_ROUTING_LOADED', true ); }
+        } catch ( ParseError $error ) {
+            // Preserve the legacy routing owner.
         }
     }
     // Shortcode and administration modules remain passive until a claim succeeds.

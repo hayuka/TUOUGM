@@ -69,23 +69,6 @@ function bogo_use_flags_false(){
  return false;
 }
 
-/**
- * Include STORY entries in Bogo's per-post language handling.
- *
- * @param array $post_types Bogo-localizable post types.
- * @return array
- */
-function tuougm_bogo_localizable_post_types( $post_types ) {
-    $post_types = (array) $post_types;
-
-    if ( ! in_array( 'story', $post_types, true ) ) {
-        $post_types[] = 'story';
-    }
-
-    return $post_types;
-}
-add_filter( 'bogo_localizable_post_types', 'tuougm_bogo_localizable_post_types' );
-
 add_filter('bogo_language_switcher_links', 'bogo_language_link_text_change');
 function bogo_language_link_text_change ($links) {
     foreach ($links as $key => $value) {
@@ -111,42 +94,6 @@ function bogo_language_link_text_change ($links) {
 }
 
 /**
- * Return a music track URL for the requested display language.
- * English uses a Bogo-style path without requiring a translated post.
- *
- * @param int    $track_id Track post ID.
- * @param string $locale  Locale code.
- * @return string
- */
-function tuougm_get_track_language_url( $track_id, $locale ) {
-    $track = get_post( (int) $track_id );
-    if ( ! $track || 'music_track' !== $track->post_type ) {
-        return '';
-    }
-
-    $track_url = trailingslashit( get_option( 'home' ) )
-        . 'tracks/' . trailingslashit( $track->post_name );
-
-    return function_exists( 'bogo_url' )
-        ? bogo_url( $track_url, $locale )
-        : $track_url;
-}
-
-/**
- * Put the English track route before Bogo's broader language-prefixed rules.
- *
- * @param array $rules Existing rewrite rules.
- * @return array
- */
-function tuougm_prepend_english_track_rewrite_rule( $rules ) {
-    $english_slug = function_exists( 'bogo_lang_slug' ) ? bogo_lang_slug( 'en_US' ) : 'en';
-    $rule = '^' . preg_quote( $english_slug, '#' ) . '/tracks/([^/]+)/?$';
-    $query = 'index.php?post_type=music_track&name=$matches[1]&lang=' . rawurlencode( $english_slug );
-    return array( $rule => $query ) + $rules;
-}
-add_filter( 'rewrite_rules_array', 'tuougm_prepend_english_track_rewrite_rule', 20, 1 );
-
-/**
  * Refresh the stored rewrite rules once when the English track route changes.
  */
 function tuougm_add_english_track_rewrite_rule() {
@@ -157,7 +104,7 @@ function tuougm_add_english_track_rewrite_rule() {
         update_option( 'tuougm_english_track_rewrite_version', $rewrite_version, false );
     }
 }
-add_action( 'init', 'tuougm_add_english_track_rewrite_rule', 20 );
+
 
 /*---------------------------------------------
  * 余計なcssを削除
@@ -345,7 +292,7 @@ add_action( 'wp_terms_checklist_args', 'lig_wp_category_terms_checklist_no_top' 
 
 $tuougm_core_membership_claimed = ( static function (): bool {
     $contract = tuougm_theme_core_contract();
-    $domains = array( 'content', 'membership', 'music', 'rest', 'shortcodes', 'admin' );
+    $domains = array( 'content', 'membership', 'music', 'rest', 'shortcodes', 'admin', 'routing' );
     sort( $domains, SORT_STRING );
     if ( ! $contract || array_diff( $domains, $contract['ready'] ) ) {
         return false;
@@ -372,63 +319,15 @@ if ( $tuougm_core_membership_claimed ) {
     } );
 }
 if ( ! $tuougm_core_membership_claimed ) {
+    require_once get_template_directory() . '/inc/routing-legacy.php';
+    add_action( 'init', 'tuougm_add_english_track_rewrite_rule', 20 );
+}
+if ( ! $tuougm_core_membership_claimed ) {
     require get_template_directory() . '/inc/content-legacy.php';
     require get_template_directory() . '/inc/membership-legacy.php';
 }
 
-function tuougm_story_request_filter($query_vars) {
-    if (!isset($query_vars['story_category']) && !isset($query_vars['name'])) {
-        return $query_vars;
-    }
 
-    // Support both /story/.../ and Bogo's /{language}/story/.../ routes.
-    if (isset($_SERVER['REQUEST_URI'])) {
-        $uri = trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
-        $parts = explode('/', $uri);
-
-        $language_segment = '';
-        $language_slugs = function_exists('bogo_available_locales') && function_exists('bogo_lang_slug')
-            ? array_map('bogo_lang_slug', bogo_available_locales())
-            : array();
-
-        if (!empty($parts[0]) && in_array($parts[0], $language_slugs, true)) {
-            $language_segment = array_shift($parts);
-        }
-
-        $language_query = array();
-        if (!empty($query_vars['lang'])) {
-            $language_query['lang'] = $query_vars['lang'];
-        } elseif ($language_segment) {
-            $language_query['lang'] = $language_segment;
-        }
-
-        if (count($parts) >= 2 && $parts[0] === 'story') {
-            $slug = end($parts);
-
-            // 投稿が存在するか確認
-            $post = get_page_by_path($slug, OBJECT, 'story');
-            if ($post) {
-                // 投稿として処理
-                return array_merge(
-                    $language_query,
-                    array('post_type' => 'story', 'name' => $slug)
-                );
-            }
-
-            // タームとして処理
-            $term_slug = implode('/', array_slice($parts, 1));
-            $term = get_term_by('slug', $slug, 'story_category');
-            if ($term) {
-                return array_merge(
-                    $language_query,
-                    array('story_category' => $term_slug)
-                );
-            }
-        }
-    }
-    return $query_vars;
-}
-add_filter('request', 'tuougm_story_request_filter');
 /*---------------------------------------------
  * 管理画面カスタマイズ
  *--------------------------------------------*/ 

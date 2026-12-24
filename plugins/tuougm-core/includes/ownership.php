@@ -210,7 +210,9 @@ final class Foundation {
                         || ( 'shortcodes' === $name && defined( 'TUOUGM_CORE_SHORTCODES_LOADED' )
                         && TUOUGM_CORE_SHORTCODES_LOADED && is_readable( __DIR__ . '/shortcodes-compat.php' ) )
                         || ( 'admin' === $name && defined( 'TUOUGM_CORE_ADMIN_LOADED' )
-                        && TUOUGM_CORE_ADMIN_LOADED && is_readable( __DIR__ . '/admin-compat.php' ) ),
+                        && TUOUGM_CORE_ADMIN_LOADED && is_readable( __DIR__ . '/admin-compat.php' ) )
+                        || ( 'routing' === $name && defined( 'TUOUGM_CORE_ROUTING_LOADED' )
+                        && TUOUGM_CORE_ROUTING_LOADED && is_readable( __DIR__ . '/routing-compat.php' ) ),
                     'dependencies' => $requires,
                     'external'     => 'music' === $name ? array( 'acf' ) : array(),
                 );
@@ -233,7 +235,8 @@ final class Foundation {
                 'shortcodes' => array( 'tuougm_track_inserter_shortcode', 'tuougm_album_inserter_shortcode' ),
                 'admin' => array( 'tuougm_track_inserter_media_button', 'tuougm_track_inserter_admin_assets',
                     'tuougm_track_inserter_ajax_list', 'tuougm_user_level', 'tuougm_user_levels_field' ),
-                'routing' => array( 'tuougm_get_track_language_url', 'tuougm_story_request_filter' ),
+                'routing' => array( 'tuougm_bogo_localizable_post_types', 'tuougm_get_track_language_url',
+                    'tuougm_prepend_english_track_rewrite_rule', 'tuougm_story_request_filter' ),
             );
             $instance = new OwnershipHandshake(
                 $domains,
@@ -376,6 +379,34 @@ final class Foundation {
                             }
                         }
                     }
+                    if ( in_array( 'routing', $requested, true ) ) {
+                        if ( ! defined( 'TUOUGM_CORE_ROUTING_LOADED' ) || ! TUOUGM_CORE_ROUTING_LOADED
+                            || ! is_readable( __DIR__ . '/routing-compat.php' ) ) {
+                            return array( 'routing_implementation_unavailable' );
+                        }
+                        $source = file_get_contents( __DIR__ . '/routing-compat.php' );
+                        if ( false === $source || ! Foundation::valid_wrapper_source( $source, $legacy['routing'] ) ) {
+                            return array( 'routing_wrapper_unavailable' );
+                        }
+                        foreach ( array( 'bogo_localizable_post_types', 'get_track_language_url',
+                            'prepend_english_track_rewrite_rule', 'story_request_filter', 'bind' ) as $function ) {
+                            if ( ! is_callable( __NAMESPACE__ . '\\Routing\\' . $function ) ) {
+                                return array( 'routing_implementation_unavailable' );
+                            }
+                        }
+                        foreach ( array(
+                            'bogo_localizable_post_types' => 'tuougm_bogo_localizable_post_types',
+                            'rewrite_rules_array' => 'tuougm_prepend_english_track_rewrite_rule',
+                            'request' => 'tuougm_story_request_filter',
+                        ) as $hook => $callback ) {
+                            if ( has_filter( $hook, $callback ) !== false ) {
+                                return array( 'routing_hook_conflict:' . $hook );
+                            }
+                        }
+                        if ( did_action( 'generate_rewrite_rules' ) ) {
+                            return array( 'routing_late_rewrite_claim' );
+                        }
+                    }
                     if ( in_array( 'rest', $requested, true ) ) {
                         if ( ! defined( 'TUOUGM_CORE_REST_LOADED' ) || ! TUOUGM_CORE_REST_LOADED
                             || ! is_readable( __DIR__ . '/rest-compat.php' ) ) {
@@ -421,6 +452,10 @@ final class Foundation {
                     if ( in_array( 'admin', $requested, true ) ) {
                         require_once __DIR__ . '/admin-compat.php';
                         add_action( 'after_setup_theme', 'TUOUGM\Core\Admin\bind', 0 );
+                    }
+                    if ( in_array( 'routing', $requested, true ) ) {
+                        require_once __DIR__ . '/routing-compat.php';
+                        \TUOUGM\Core\Routing\bind();
                     }
                     if ( in_array( 'content', $requested, true ) ) {
                         add_action( 'after_setup_theme', 'TUOUGM\Core\Content\bind', 0 );
