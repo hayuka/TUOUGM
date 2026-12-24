@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TUOUGM Core
  * Description: Passive ownership and compatibility foundation for TUOUGM.
- * Version: 0.4.0
+ * Version: 0.5.0
  * Requires at least: 7.1.5
  * Requires PHP: 8.3
  * Text Domain: tuougm-core
@@ -42,7 +42,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         return;
     }
 
-    define( 'TUOUGM_CORE_VERSION', '0.4.0' );
+    define( 'TUOUGM_CORE_VERSION', '0.5.0' );
     define( 'TUOUGM_CORE_CONTRACT_MAJOR', 1 );
     define( 'TUOUGM_CORE_CONTRACT_MINOR', 0 );
 
@@ -114,6 +114,26 @@ if ( ! defined( 'ABSPATH' ) ) {
             }
         } catch ( ParseError $error ) {
             // Leave the theme's complete legacy path available.
+        }
+    }
+    // REST definitions are passive until the complete ownership claim succeeds.
+    $rest_functions = array( 'tuougm_music_track_detail', 'render_track_detail', 'register_routes', 'player_response', 'detail_response' );
+    $rest_collision = defined( 'TUOUGM_CORE_REST_LOADED' );
+    foreach ( $rest_functions as $function ) {
+        $rest_collision = $rest_collision || function_exists( 'TUOUGM\\Core\\Rest\\' . $function );
+    }
+    if ( ! $rest_collision && is_readable( __DIR__ . '/includes/rest.php' ) ) {
+        try {
+            require_once __DIR__ . '/includes/rest.php';
+            $rest_valid = true;
+            foreach ( $rest_functions as $function ) {
+                $rest_valid = $rest_valid && is_callable( 'TUOUGM\\Core\\Rest\\' . $function );
+            }
+            if ( $rest_valid ) {
+                define( 'TUOUGM_CORE_REST_LOADED', true );
+            }
+        } catch ( ParseError $error ) {
+            // Keep legacy REST ownership available.
         }
     }
     require_once __DIR__ . '/includes/api.php';

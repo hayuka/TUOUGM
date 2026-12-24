@@ -204,7 +204,9 @@ final class Foundation {
                         || ( 'music' === $name && defined( 'TUOUGM_CORE_MUSIC_LOADED' )
                         && TUOUGM_CORE_MUSIC_LOADED && is_readable( __DIR__ . '/music-compat.php' ) )
                         || ( 'membership' === $name && defined( 'TUOUGM_CORE_MEMBERSHIP_LOADED' )
-                        && TUOUGM_CORE_MEMBERSHIP_LOADED && is_readable( __DIR__ . '/membership-compat.php' ) ),
+                        && TUOUGM_CORE_MEMBERSHIP_LOADED && is_readable( __DIR__ . '/membership-compat.php' ) )
+                        || ( 'rest' === $name && defined( 'TUOUGM_CORE_REST_LOADED' )
+                        && TUOUGM_CORE_REST_LOADED && is_readable( __DIR__ . '/rest-compat.php' ) ),
                     'dependencies' => $requires,
                     'external'     => 'music' === $name ? array( 'acf' ) : array(),
                 );
@@ -223,7 +225,7 @@ final class Foundation {
                     'tuougm_get_level', 'tuougm_get_membership_level', 'tuougm_save_user_levels',
                     'tuougm_player_access_level', 'tuougm_process_access_code', 'tuougm_initialize_registration_level',
                 ),
-                'rest' => array( 'tuougm_music_track_detail' ),
+                'rest' => array( 'tuougm_music_track_detail', 'tuougm_core_render_track_detail' ),
                 'shortcodes' => array( 'tuougm_track_inserter_shortcode', 'tuougm_album_inserter_shortcode' ),
                 'admin' => array( 'tuougm_track_inserter_media_button', 'tuougm_shortcode_inserter_media_button' ),
                 'routing' => array( 'tuougm_get_track_language_url', 'tuougm_story_request_filter' ),
@@ -317,6 +319,27 @@ final class Foundation {
                             }
                         }
                     }
+                    if ( in_array( 'rest', $requested, true ) ) {
+                        if ( ! defined( 'TUOUGM_CORE_REST_LOADED' ) || ! TUOUGM_CORE_REST_LOADED
+                            || ! is_readable( __DIR__ . '/rest-compat.php' ) ) {
+                            return array( 'rest_implementation_unavailable' );
+                        }
+                        $source = file_get_contents( __DIR__ . '/rest-compat.php' );
+                        if ( false === $source || ! Foundation::valid_wrapper_source( $source, $legacy['rest'] ) ) {
+                            return array( 'rest_wrapper_unavailable' );
+                        }
+                        foreach ( array( 'tuougm_music_track_detail', 'render_track_detail', 'register_routes', 'player_response', 'detail_response' ) as $function ) {
+                            if ( ! is_callable( __NAMESPACE__ . '\\Rest\\' . $function ) ) {
+                                return array( 'rest_implementation_unavailable' );
+                            }
+                        }
+                        global $wp_rest_server;
+                        if ( did_action( 'rest_api_init' ) || isset( $wp_rest_server )
+                            || has_action( 'rest_api_init', 'TUOUGM\Core\Rest\register_routes' ) !== false
+                            || has_filter( 'tuougm_core_track_detail_renderer' ) !== false ) {
+                            return array( 'rest_hook_or_lifecycle_conflict' );
+                        }
+                    }
                     return array();
                 },
                 static function ( array $requested ): void {
@@ -329,6 +352,10 @@ final class Foundation {
                     }
                     if ( in_array( 'membership', $requested, true ) ) {
                         require_once __DIR__ . '/membership-compat.php';
+                    }
+                    if ( in_array( 'rest', $requested, true ) ) {
+                        require_once __DIR__ . '/rest-compat.php';
+                        add_action( 'rest_api_init', 'TUOUGM\Core\Rest\register_routes' );
                     }
                     if ( in_array( 'content', $requested, true ) ) {
                         add_action( 'after_setup_theme', 'TUOUGM\Core\Content\bind', 0 );
