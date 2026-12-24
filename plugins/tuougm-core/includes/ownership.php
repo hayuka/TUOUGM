@@ -206,7 +206,11 @@ final class Foundation {
                         || ( 'membership' === $name && defined( 'TUOUGM_CORE_MEMBERSHIP_LOADED' )
                         && TUOUGM_CORE_MEMBERSHIP_LOADED && is_readable( __DIR__ . '/membership-compat.php' ) )
                         || ( 'rest' === $name && defined( 'TUOUGM_CORE_REST_LOADED' )
-                        && TUOUGM_CORE_REST_LOADED && is_readable( __DIR__ . '/rest-compat.php' ) ),
+                        && TUOUGM_CORE_REST_LOADED && is_readable( __DIR__ . '/rest-compat.php' ) )
+                        || ( 'shortcodes' === $name && defined( 'TUOUGM_CORE_SHORTCODES_LOADED' )
+                        && TUOUGM_CORE_SHORTCODES_LOADED && is_readable( __DIR__ . '/shortcodes-compat.php' ) )
+                        || ( 'admin' === $name && defined( 'TUOUGM_CORE_ADMIN_LOADED' )
+                        && TUOUGM_CORE_ADMIN_LOADED && is_readable( __DIR__ . '/admin-compat.php' ) ),
                     'dependencies' => $requires,
                     'external'     => 'music' === $name ? array( 'acf' ) : array(),
                 );
@@ -227,7 +231,8 @@ final class Foundation {
                 ),
                 'rest' => array( 'tuougm_music_track_detail', 'tuougm_core_render_track_detail' ),
                 'shortcodes' => array( 'tuougm_track_inserter_shortcode', 'tuougm_album_inserter_shortcode' ),
-                'admin' => array( 'tuougm_track_inserter_media_button', 'tuougm_shortcode_inserter_media_button' ),
+                'admin' => array( 'tuougm_track_inserter_media_button', 'tuougm_track_inserter_admin_assets',
+                    'tuougm_track_inserter_ajax_list', 'tuougm_user_level', 'tuougm_user_levels_field' ),
                 'routing' => array( 'tuougm_get_track_language_url', 'tuougm_story_request_filter' ),
             );
             $instance = new OwnershipHandshake(
@@ -319,6 +324,58 @@ final class Foundation {
                             }
                         }
                     }
+                    if ( in_array( 'shortcodes', $requested, true ) ) {
+                        if ( ! defined( 'TUOUGM_CORE_SHORTCODES_LOADED' ) || ! TUOUGM_CORE_SHORTCODES_LOADED
+                            || ! is_readable( __DIR__ . '/shortcodes-compat.php' ) || ! function_exists( 'shortcode_exists' ) ) {
+                            return array( 'shortcodes_implementation_unavailable' );
+                        }
+                        $source = file_get_contents( __DIR__ . '/shortcodes-compat.php' );
+                        if ( false === $source || ! Foundation::valid_wrapper_source( $source, $legacy['shortcodes'] ) ) {
+                            return array( 'shortcodes_wrapper_unavailable' );
+                        }
+                        foreach ( array( 'track', 'album', 'render_button', 'bind' ) as $function ) {
+                            if ( ! is_callable( __NAMESPACE__ . '\\Shortcodes\\' . $function ) ) {
+                                return array( 'shortcodes_implementation_unavailable' );
+                            }
+                        }
+                        if ( shortcode_exists( 'tuougm_track' ) || shortcode_exists( 'tuougm_album' )
+                            || has_filter( 'tuougm_core_music_shortcode_renderer' ) !== false ) {
+                            return array( 'shortcodes_registration_conflict' );
+                        }
+                    }
+                    if ( in_array( 'admin', $requested, true ) ) {
+                        if ( ! defined( 'TUOUGM_CORE_ADMIN_LOADED' ) || ! TUOUGM_CORE_ADMIN_LOADED
+                            || ! is_readable( __DIR__ . '/admin-compat.php' ) ) {
+                            return array( 'admin_implementation_unavailable' );
+                        }
+                        $source = file_get_contents( __DIR__ . '/admin-compat.php' );
+                        if ( false === $source || ! Foundation::valid_wrapper_source( $source, $legacy['admin'] ) ) {
+                            return array( 'admin_wrapper_unavailable' );
+                        }
+                        foreach ( array_merge( $legacy['admin'], array( 'bind', 'tuougm_track_inserter_admin_assets', 'tuougm_track_inserter_ajax_list', 'tuougm_user_level' ) ) as $function ) {
+                            if ( ! is_callable( __NAMESPACE__ . '\\Admin\\' . $function ) ) {
+                                return array( 'admin_implementation_unavailable' );
+                            }
+                        }
+                        if ( has_action( 'wp_ajax_tuougm_track_inserter_list' ) !== false
+                            || has_action( 'wp_ajax_nopriv_tuougm_track_inserter_list' ) !== false ) {
+                            return array( 'admin_ajax_conflict' );
+                        }
+                        foreach ( array(
+                            'media_buttons' => array( 'tuougm_track_inserter_media_button' ),
+                            'admin_enqueue_scripts' => array( 'tuougm_track_inserter_admin_assets' ),
+                            'show_user_profile' => array( 'tuougm_user_level', 'tuougm_user_levels_field' ),
+                            'edit_user_profile' => array( 'tuougm_user_level', 'tuougm_user_levels_field' ),
+                            'personal_options_update' => array( 'tuougm_save_user_levels' ),
+                            'edit_user_profile_update' => array( 'tuougm_save_user_levels' ),
+                        ) as $hook => $callbacks ) {
+                            foreach ( $callbacks as $callback ) {
+                                if ( has_action( $hook, $callback ) !== false ) {
+                                    return array( 'admin_hook_conflict:' . $hook );
+                                }
+                            }
+                        }
+                    }
                     if ( in_array( 'rest', $requested, true ) ) {
                         if ( ! defined( 'TUOUGM_CORE_REST_LOADED' ) || ! TUOUGM_CORE_REST_LOADED
                             || ! is_readable( __DIR__ . '/rest-compat.php' ) ) {
@@ -356,6 +413,14 @@ final class Foundation {
                     if ( in_array( 'rest', $requested, true ) ) {
                         require_once __DIR__ . '/rest-compat.php';
                         add_action( 'rest_api_init', 'TUOUGM\Core\Rest\register_routes' );
+                    }
+                    if ( in_array( 'shortcodes', $requested, true ) ) {
+                        require_once __DIR__ . '/shortcodes-compat.php';
+                        add_action( 'after_setup_theme', 'TUOUGM\Core\Shortcodes\bind', 0 );
+                    }
+                    if ( in_array( 'admin', $requested, true ) ) {
+                        require_once __DIR__ . '/admin-compat.php';
+                        add_action( 'after_setup_theme', 'TUOUGM\Core\Admin\bind', 0 );
                     }
                     if ( in_array( 'content', $requested, true ) ) {
                         add_action( 'after_setup_theme', 'TUOUGM\Core\Content\bind', 0 );

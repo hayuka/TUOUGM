@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TUOUGM Core
  * Description: Passive ownership and compatibility foundation for TUOUGM.
- * Version: 0.5.0
+ * Version: 0.6.0
  * Requires at least: 7.1.5
  * Requires PHP: 8.3
  * Text Domain: tuougm-core
@@ -42,7 +42,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         return;
     }
 
-    define( 'TUOUGM_CORE_VERSION', '0.5.0' );
+    define( 'TUOUGM_CORE_VERSION', '0.6.0' );
     define( 'TUOUGM_CORE_CONTRACT_MAJOR', 1 );
     define( 'TUOUGM_CORE_CONTRACT_MINOR', 0 );
 
@@ -134,6 +134,31 @@ if ( ! defined( 'ABSPATH' ) ) {
             }
         } catch ( ParseError $error ) {
             // Keep legacy REST ownership available.
+        }
+    }
+    // Shortcode and administration modules remain passive until a claim succeeds.
+    foreach ( array(
+        'shortcodes' => array( 'track', 'album', 'render_button', 'bind' ),
+        'admin' => array( 'bind', 'tuougm_track_inserter_media_button', 'tuougm_track_inserter_admin_assets',
+            'tuougm_track_inserter_ajax_list', 'tuougm_user_level', 'tuougm_user_levels_field' ),
+    ) as $domain => $functions ) {
+        $namespace = 'TUOUGM\\Core\\' . ( 'admin' === $domain ? 'Admin' : 'Shortcodes' ) . '\\';
+        $constant = 'TUOUGM_CORE_' . strtoupper( $domain ) . '_LOADED';
+        $collision = defined( $constant );
+        foreach ( $functions as $function ) {
+            $collision = $collision || function_exists( $namespace . $function );
+        }
+        if ( ! $collision && is_readable( __DIR__ . '/includes/' . $domain . '.php' ) ) {
+            try {
+                require_once __DIR__ . '/includes/' . $domain . '.php';
+                $valid = true;
+                foreach ( $functions as $function ) {
+                    $valid = $valid && is_callable( $namespace . $function );
+                }
+                if ( $valid ) { define( $constant, true ); }
+            } catch ( ParseError $error ) {
+                // Keep the complete legacy owner available.
+            }
         }
     }
     require_once __DIR__ . '/includes/api.php';
