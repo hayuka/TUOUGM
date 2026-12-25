@@ -94,7 +94,57 @@ function detail_response( \WP_REST_Request $request ): \WP_REST_Response {
     return $response;
 }
 
+/**
+ * Deliberately rebuild the public projection on each request.
+ *
+ * A failed generation write cannot reliably invalidate a persistent cache
+ * for other workers. Until that guarantee is available, use only the bounded
+ * HTTP cache and never publish server-side generations or transients.
+ */
+function public_tracks_uncached(): array {
+    return \TUOUGM\Core\Music\public_tracks();
+}
+
+function public_tracks_response( \WP_REST_Request $request ): \WP_REST_Response {
+    try {
+        $data = 'OPTIONS' === $request->get_method() ? null : public_tracks_uncached();
+        $response = new \WP_REST_Response( 'HEAD' === $request->get_method() ? null : $data );
+        $response->header( 'Cache-Control', 'public, max-age=300, must-revalidate' );
+    } catch ( \Throwable $error ) {
+        $response = new \WP_REST_Response( array(
+            'code' => 'tuougm_public_tracks_unavailable', 'message' => 'Public tracks unavailable.',
+        ), 503 );
+        $response->header( 'Cache-Control', 'no-store' );
+    }
+    return $response;
+}
+
+/** Override WordPress's default credentialed CORS only for this route. */
+function public_tracks_serve_headers( $served, $response, $request, $server ) {
+    if ( '/tuougm/v1/public-tracks' !== $request->get_route() ) {
+        return $served;
+    }
+    header_remove( 'Access-Control-Allow-Credentials' );
+    $server->send_header( 'Access-Control-Allow-Origin', '*' );
+    $server->send_header( 'Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS' );
+    // Do not let a shared cache retain authenticated response headers or cookies.
+    $private = is_user_logged_in() || ! empty( $_SERVER['HTTP_COOKIE'] )
+        || ! empty( $_SERVER['HTTP_AUTHORIZATION'] ) || ! empty( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] );
+    $status = $response->get_status();
+    if ( $status >= 400 || $private || 'OPTIONS' === $request->get_method() ) {
+        $server->send_header( 'Cache-Control', 'no-store, private' );
+    } else {
+        $server->send_header( 'Cache-Control', 'public, max-age=300, must-revalidate' );
+    }
+    return $served;
+}
+
 function register_routes(): void {
+    add_filter( 'rest_pre_serve_request', __NAMESPACE__ . '\\public_tracks_serve_headers', 100, 4 );
+    register_rest_route( 'tuougm/v1', '/public-tracks', array(
+        'methods' => array( 'GET', 'HEAD', 'OPTIONS' ), 'permission_callback' => '__return_true',
+        'callback' => __NAMESPACE__ . '\\public_tracks_response',
+    ) );
     register_rest_route( 'tuougm/v1', '/player', array(
         'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => __NAMESPACE__ . '\player_response',
     ) );
