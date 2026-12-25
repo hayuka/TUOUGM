@@ -673,3 +673,38 @@ function tuougm_enqueue_frontend_assets() {
     ) ) . ';', 'before' );
 }
 add_action( 'wp_enqueue_scripts', 'tuougm_enqueue_frontend_assets' );
+
+
+/**
+ * Keep duplicate landing parameters visible to the client-side validator.
+ * WordPress otherwise collapses them when canonicalizing the same URL.
+ */
+add_filter( 'redirect_canonical', static function ( $redirect, $requested ) {
+    if ( ! $redirect || ! is_front_page() || ! in_array( $_SERVER['REQUEST_METHOD'] ?? '', array( 'GET', 'HEAD' ), true ) ) {
+        return $redirect;
+    }
+    $query = $_SERVER['QUERY_STRING'] ?? '';
+    $counts = array( 'album' => 0, 'track' => 0 );
+    foreach ( explode( '&', $query ) as $part ) {
+        $key = urldecode( explode( '=', $part, 2 )[0] );
+        if ( isset( $counts[ $key ] ) ) {
+            ++$counts[ $key ];
+        }
+    }
+    if ( $counts['album'] < 2 && $counts['track'] < 2 ) {
+        return $redirect;
+    }
+    $from = wp_parse_url( $requested );
+    $to = wp_parse_url( $redirect );
+    if ( ! is_array( $from ) || ! is_array( $to ) ) {
+        return $redirect;
+    }
+    foreach ( array( 'scheme', 'host', 'port', 'path' ) as $component ) {
+        if ( ( $from[ $component ] ?? '' ) !== ( $to[ $component ] ?? '' ) ) {
+            return $redirect;
+        }
+    }
+    wp_parse_str( $query, $original_args );
+    wp_parse_str( $to['query'] ?? '', $redirect_args );
+    return $original_args == $redirect_args ? false : $redirect;
+}, 10, 2 );
