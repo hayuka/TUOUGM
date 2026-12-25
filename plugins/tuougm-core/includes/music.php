@@ -141,17 +141,36 @@ function tuougm_player_catalog() {
     return $albums;
 }
 
-/** Parse an ACF value without treating malformed values as public zero. */
+/** Accept only canonical positive IDs representable by this PHP runtime. */
+function public_positive_id( $value ): ?int {
+    if ( is_int( $value ) ) {
+        return $value > 0 ? $value : null;
+    }
+    if ( ! is_string( $value ) || ! preg_match( '/^[1-9][0-9]*$/D', $value ) ) {
+        return null;
+    }
+    $id = (int) $value;
+    return $id > 0 && (string) $id === $value ? $id : null;
+}
+
+/** Resolve the actual ACF definition before interpreting its stored value. */
+function public_field( int $id, string $name, string $type ): ?array {
+    if ( ! function_exists( 'get_field_object' ) ) {
+        return null;
+    }
+    $field = get_field_object( $name, $id, false, false );
+    return is_array( $field ) && $type === ( $field['type'] ?? '' ) ? $field : null;
+}
+
+/** Missing required or incompatible fields never imply public access. */
 function public_level_value( int $id ): ?int {
+    $field = public_field( $id, 'required_level', 'select' );
+    if ( ! $field || ! is_array( $field['choices'] ?? null ) || ! array_key_exists( 0, $field['choices'] ) ) {
+        return null;
+    }
     if ( metadata_exists( 'post', $id, 'required_level' ) ) {
         $value = get_post_meta( $id, 'required_level', true );
     } else {
-        $field = function_exists( 'get_field_object' ) ? get_field_object( 'required_level', $id, false, false ) : false;
-        if ( ! is_array( $field ) || 'select' !== ( $field['type'] ?? '' ) ) {
-            return null;
-        }
-        // A missing required select is ambiguous even if ACF returns false.
-        // Only an optional field with an explicit zero default is conclusive.
         if ( ! empty( $field['required'] ) || ! array_key_exists( 'default_value', $field )
             || ! in_array( $field['default_value'], array( 0, '0' ), true ) ) {
             return null;
@@ -166,33 +185,44 @@ function public_level_value( int $id ): ?int {
 
 /** True only for an unambiguously normal album. */
 function public_normal_album( int $id ): bool {
+    $field = public_field( $id, 'archive_only', 'true_false' );
+    if ( ! $field ) {
+        return false;
+    }
     if ( metadata_exists( 'post', $id, 'archive_only' ) ) {
         $value = get_post_meta( $id, 'archive_only', true );
     } else {
-        $field = function_exists( 'get_field_object' ) ? get_field_object( 'archive_only', $id, false, false ) : false;
-        if ( ! is_array( $field ) || 'true_false' !== ( $field['type'] ?? '' ) ) {
+        if ( ! array_key_exists( 'default_value', $field )
+            || ! in_array( $field['default_value'], array( false, 0, '0' ), true ) ) {
             return false;
         }
         $value = get_field( 'archive_only', $id, false );
         if ( null === $value || '' === $value || false === $value ) {
-            if ( ! in_array( $field['default_value'] ?? false, array( false, 0, '0', null, '' ), true ) ) {
-                return false;
-            }
             $value = false;
         }
     }
     return in_array( $value, array( false, 0, '0' ), true );
 }
 
-/** Check the existing audio reference formats without contacting an audio host. */
+/** Validate references without claiming that remote audio bytes are available. */
 function public_audio_available( int $id ): bool {
+    if ( ! public_field( $id, 'track_audio', 'file' ) ) {
+        return false;
+    }
     $audio = get_post_meta( $id, 'track_audio', true );
     if ( is_array( $audio ) ) {
         $audio = $audio['url'] ?? null;
-    } elseif ( is_int( $audio ) || ( is_string( $audio ) && preg_match( '/^[1-9][0-9]*$/D', $audio ) ) ) {
-        $attachment = get_post( (int) $audio );
+    } elseif ( is_int( $audio ) || ( is_string( $audio ) && ctype_digit( $audio ) ) ) {
+        $attachment_id = public_positive_id( $audio );
+        $attachment = $attachment_id ? get_post( $attachment_id ) : null;
         if ( ! $attachment || 'attachment' !== $attachment->post_type || 'trash' === $attachment->post_status
             || ! str_starts_with( (string) get_post_mime_type( $attachment ), 'audio/' ) ) {
+            return false;
+        }
+        // A database record and generated URL do not prove a local file exists.
+        // Offloaded attachments without a local file fail closed until verified.
+        $file = get_attached_file( $attachment->ID );
+        if ( ! is_string( $file ) || ! is_file( $file ) ) {
             return false;
         }
         $audio = wp_get_attachment_url( $attachment->ID );
@@ -222,17 +252,19 @@ function public_tracks(): array {
             continue;
         }
         // ACF stores relationship IDs in post meta, independently of its return format.
+        if ( ! public_field( $album_id, 'album_tracks', 'relationship' ) ) {
+            continue;
+        }
         $related = get_post_meta( $album_id, 'album_tracks', true );
         if ( ! is_array( $related ) ) {
             continue;
         }
         foreach ( $related as $item ) {
             $item = is_object( $item ) ? ( $item->ID ?? null ) : $item;
-            if ( ! ( is_int( $item ) && $item > 0 ) && ! ( is_string( $item ) && preg_match( '/^[1-9][0-9]*$/D', $item )
-                && (string) (int) $item === $item ) ) {
+            $id = public_positive_id( $item );
+            if ( null === $id ) {
                 continue;
             }
-            $id = (int) $item;
             if ( isset( $tracks[ $id ] ) ) {
                 continue;
             }

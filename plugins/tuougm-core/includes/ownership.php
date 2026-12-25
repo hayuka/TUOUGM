@@ -409,6 +409,7 @@ final class Foundation {
                     }
                     if ( in_array( 'rest', $requested, true ) ) {
                         if ( ! defined( 'TUOUGM_CORE_REST_LOADED' ) || ! TUOUGM_CORE_REST_LOADED
+                            || ! function_exists( 'get_field_object' )
                             || ! is_readable( __DIR__ . '/rest-compat.php' ) ) {
                             return array( 'rest_implementation_unavailable' );
                         }
@@ -416,7 +417,7 @@ final class Foundation {
                         if ( false === $source || ! Foundation::valid_wrapper_source( $source, $legacy['rest'] ) ) {
                             return array( 'rest_wrapper_unavailable' );
                         }
-                        foreach ( array( 'tuougm_music_track_detail', 'render_track_detail', 'register_routes', 'player_response', 'detail_response', 'bind_public_tracks_cache', 'public_tracks_response', 'public_tracks_serve_headers' ) as $function ) {
+                        foreach ( array( 'tuougm_music_track_detail', 'render_track_detail', 'register_routes', 'player_response', 'detail_response', 'public_tracks_uncached', 'public_tracks_response', 'public_tracks_serve_headers' ) as $function ) {
                             if ( ! is_callable( __NAMESPACE__ . '\\Rest\\' . $function ) ) {
                                 return array( 'rest_implementation_unavailable' );
                             }
@@ -424,7 +425,8 @@ final class Foundation {
                         global $wp_rest_server;
                         if ( did_action( 'rest_api_init' ) || isset( $wp_rest_server )
                             || has_action( 'rest_api_init', 'TUOUGM\Core\Rest\register_routes' ) !== false
-                            || has_filter( 'tuougm_core_track_detail_renderer' ) !== false ) {
+                            || has_filter( 'tuougm_core_track_detail_renderer' ) !== false
+                            || has_filter( 'rest_pre_serve_request', 'TUOUGM\Core\Rest\public_tracks_serve_headers' ) !== false ) {
                             return array( 'rest_hook_or_lifecycle_conflict' );
                         }
                     }
@@ -443,7 +445,6 @@ final class Foundation {
                     }
                     if ( in_array( 'rest', $requested, true ) ) {
                         require_once __DIR__ . '/rest-compat.php';
-                        \TUOUGM\Core\Rest\bind_public_tracks_cache();
                         add_action( 'rest_api_init', 'TUOUGM\Core\Rest\register_routes' );
                     }
                     if ( in_array( 'shortcodes', $requested, true ) ) {
