@@ -4,7 +4,7 @@
 
 Baseline: `b77840918177eb1939a3f780a2474906b11ef8ac`, Core 0.8.0, Ownership Contract 1.0. The integration was exercised against a private, consistent snapshot of the official local database, with a small subset of real audio files and additional synthetic fixtures. No production access, official database writes, deployment or official source replacement was performed.
 
-**Result: integration checks passed after one landing correction.** Release remains subject to PM review of the pre-existing malformed-metadata limitation and the unverified items below. No version or ownership contract change was made.
+**Result: integration checks passed with the EXT-03-A canonical behavior decision.** Release remains subject to PM review of the pre-existing malformed-metadata limitation and the unverified items below. No version or ownership contract change was made.
 
 ## Environment and evidence
 
@@ -33,7 +33,7 @@ Baseline: `b77840918177eb1939a3f780a2474906b11ef8ac`, Core 0.8.0, Ownership Cont
 | Check | Evidence and result |
 | --- | --- |
 | JP/EN TOP | Real WordPress/Bogo pages selected the expected track or album at 1440px and 390px. |
-| Invalid parameters | Duplicate, malformed, overflowing and unknown IDs, track precedence and album fallback were exercised. Duplicate query parameters originally disappeared during WordPress canonical redirects. The theme now preserves them only for same-location TOP redirects with equivalent parsed arguments, allowing the existing validator to reject duplicates. Actual HTTP regression checks passed. |
+| Invalid parameters | Duplicate, malformed, overflowing and unknown IDs, track precedence and album fallback were exercised. Duplicate query parameters originally disappeared during WordPress canonical redirects. EXT-03-A removes the custom redirect filter and retains standard WordPress behavior. The validator rejects only duplicates still visible in the browser URL. External applications must use URLSearchParams.set() to prevent duplicates. |
 | Selection only | No media source, audio request, playback, expansion, wake-lock request or observed analytics event before manual play. Query strings and UTM parameters remained intact. |
 | Authorized catalogs | Guest and real authenticated levels 0–3 were checked in the browser. Restricted selection occurred only for the authorized fixture after separating malformed-metadata fixtures. |
 | Non-TOP, delay, history | Non-TOP parameters did not select a track. A delayed real catalog plus intervening player interaction canceled selection. A real Chrome back navigation produced a persisted pageshow (BFCache). |
@@ -70,3 +70,11 @@ All items below are stopped or private; deletion requires separate approval.
 - Separate worktree: `/private/tmp/tuougm-ext03-worktree`, branch `core/ext-03-integration`. Shared images and all existing environments were retained.
 
 No merge or deployment was performed.
+
+## EXT-03-A — Standard canonical behavior
+
+The OWNER-approved change removes the custom `redirect_canonical` filter. WordPress may redirect a duplicate-key request to a URL with a single value before the player runs. The unchanged JavaScript validator rejects duplicates only when they remain visible in the final URL. External clients must use `URLSearchParams.set()` to prevent duplicates.
+
+Using the same isolated WordPress/MySQL project, the revised HTTP regression verified standard 301 normalization on both TOP languages, a single remaining key, UTM preservation and a successful final response. Valid direct URLs returned 200. The existing Node validator tests passed for visible duplicates, malformed and unsafe IDs. Real Chrome tests passed for JP/EN selection, invalid-ID fallback, guest and levels 0–3, no audio source or request before manual playback, and muted playback and Swup continuity. History restoration produced a persisted pageshow. The PHP lint and whitespace checks passed. All three isolated services were stopped afterward and storage was retained.
+
+No membership policy changes were made. The malformed required-level observation remains a separate PM review item.
