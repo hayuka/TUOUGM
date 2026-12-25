@@ -659,8 +659,11 @@ function tuougm_enqueue_frontend_assets() {
     wp_enqueue_script( 'tuougm-pjax', $uri . '/js/pjax.js', array( 'jquery', 'tuougm-swup-head' ), $version( '/js/pjax.js' ), true );
     wp_enqueue_script( 'tuougm-common', $uri . '/js/common.js', array( 'jquery', 'tuougm-modaal', 'tuougm-pjax' ), $version( '/js/common.js' ), true );
     wp_enqueue_script( 'tuougm-accordion', $uri . '/js/accordion.js', array( 'jquery', 'tuougm-common' ), $version( '/js/accordion.js' ), true );
-    wp_enqueue_script( 'tuougm-player', $uri . '/js/audio(5)-track-trigger.js', array( 'jquery', 'tuougm-accordion' ), $version( '/js/audio(5)-track-trigger.js' ), true );
-    wp_add_inline_script( 'tuougm-player', 'window.tuougmPlayerConfig = ' . wp_json_encode( array( 'restNonce' => wp_create_nonce( 'wp_rest' ) ) ) . ';', 'before' );
+    wp_enqueue_script( 'tuougm-player-landing', $uri . '/js/player-landing.js', array(), $version( '/js/player-landing.js' ), true );
+    wp_enqueue_script( 'tuougm-player', $uri . '/js/audio(5)-track-trigger.js', array( 'jquery', 'tuougm-accordion', 'tuougm-player-landing' ), $version( '/js/audio(5)-track-trigger.js' ), true );
+    wp_add_inline_script( 'tuougm-player', 'window.tuougmPlayerConfig = ' . wp_json_encode( array(
+        'restNonce' => wp_create_nonce( 'wp_rest' ), 'landingTop' => is_front_page(),
+    ) ) . ';', 'before' );
     wp_enqueue_script( 'tuougm-home-singles', $uri . '/js/home-singles-carousel.js', array( 'tuougm-player' ), $version( '/js/home-singles-carousel.js' ), true );
     wp_enqueue_script( 'tuougm-lyrics', $uri . '/js/lyric.js', array( 'jquery', 'tuougm-player' ), $version( '/js/lyric.js' ), true );
     wp_enqueue_style( 'tuougm-track-modal', $uri . '/css/music-track-modal.css', array( 'tuougm-style' ), $version( '/css/music-track-modal.css' ) );
