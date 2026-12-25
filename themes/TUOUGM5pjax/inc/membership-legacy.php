@@ -76,7 +76,9 @@ function tuougm_player_access_level() {
         return 0;
     }
 
-    return max(0, intval(get_user_meta(get_current_user_id(), 'membership_level', true)));
+    $value = get_user_meta( get_current_user_id(), 'membership_level', true );
+    // Invalid or missing metadata cannot elevate music access.
+    return in_array( $value, array( 0, 1, 2, 3, '0', '1', '2', '3' ), true ) ? (int) $value : 0;
 }
 
 function tuougm_process_access_code( $submitted, $levelCodes, $unlocked ) {

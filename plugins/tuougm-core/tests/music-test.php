@@ -16,6 +16,11 @@ $fields = array(
     12 => array( 'track_audio' => array( 'url' => 'https://example.invalid/a.mp3' ) ),
 );
 function get_post( $id ) { global $posts; return $posts[ $id ] ?? null; }
+function get_field_object( $name, $id, $format = false, $load = false ) {
+    return 'required_level' === $name ? array( 'type' => 'select', 'choices' => array( 0 => 'public' ), 'required' => false, 'default_value' => 0 ) : false;
+}
+function metadata_exists( $type, $id, $key ) { return isset( $GLOBALS['fields'][$id][$key] ); }
+function get_post_meta( $id, $key, $single ) { return $GLOBALS['fields'][$id][$key] ?? ''; }
 function get_field( $name, $id ) { global $fields; return $fields[ $id ][ $name ] ?? false; }
 function get_the_title( $id ) { return 11 === $id ? 'It&#8217;s' : 'Title'; }
 function get_bloginfo( $key ) { return 'UTF-8'; }

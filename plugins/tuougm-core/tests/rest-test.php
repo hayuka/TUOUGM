@@ -21,6 +21,12 @@ class WP_Query {
 }
 function is_wp_error( $v ) { return $v instanceof WP_Error; }
 function get_post( $id ) { return $GLOBALS['posts'][$id] ?? null; }
+function get_field_object( $name, $id, $format = false, $load = false ) {
+    return array( 'type' => 'select', 'choices' => array( 0 => 'public' ), 'required' => true );
+}
+function metadata_exists( $type, $id, $key ) { return isset( $GLOBALS['fields'][$id][$key] ); }
+function get_post_meta( $id, $key, $single ) { return $GLOBALS['fields'][$id][$key] ?? ''; }
+require dirname( __DIR__ ) . '/includes/music.php';
 function get_field( $key, $id ) { return $GLOBALS['fields'][$id][$key] ?? false; }
 function get_the_title( $id ) { return 'Title ' . $id; }
 function get_the_post_thumbnail_url( $id, $size ) { return false; }
