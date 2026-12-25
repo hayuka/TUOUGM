@@ -37,6 +37,7 @@ function rest_convert_error_to_response( $error ) {
     return new WP_REST_Response( array( 'code' => $error->get_error_code(), 'message' => $error->get_error_message() ),
         $error->get_error_data()['status'] );
 }
+function add_filter( $hook, $callback, $priority = 10, $args = 1 ) {}
 function register_rest_route( $namespace, $route, $args ) { $GLOBALS['routes'][$namespace . $route][] = $args; }
 function verify( $condition, $message ) { if ( ! $condition ) { throw new RuntimeException( $message ); } }
 

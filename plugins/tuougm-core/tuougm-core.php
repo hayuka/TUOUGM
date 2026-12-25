@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TUOUGM Core
  * Description: Passive ownership and compatibility foundation for TUOUGM.
- * Version: 0.7.0
+ * Version: 0.8.0
  * Requires at least: 7.1.5
  * Requires PHP: 8.3
  * Text Domain: tuougm-core
@@ -42,7 +42,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         return;
     }
 
-    define( 'TUOUGM_CORE_VERSION', '0.7.0' );
+    define( 'TUOUGM_CORE_VERSION', '0.8.0' );
     define( 'TUOUGM_CORE_CONTRACT_MAJOR', 1 );
     define( 'TUOUGM_CORE_CONTRACT_MINOR', 0 );
 
@@ -74,7 +74,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         }
     }
     // Load definitions without installing any application hooks.
-    $music_functions = array( 'resolve_audio_reference', 'tuougm_get_album_data', 'tuougm_get_track_data', 'tuougm_player_catalog' );
+    $music_functions = array( 'resolve_audio_reference', 'tuougm_get_album_data', 'tuougm_get_track_data', 'tuougm_player_catalog', 'public_tracks', 'public_level_value', 'public_normal_album', 'public_audio_available' );
     $music_collision = defined( 'TUOUGM_CORE_MUSIC_LOADED' );
     foreach ( $music_functions as $function ) {
         $music_collision = $music_collision || function_exists( 'TUOUGM\Core\Music\\' . $function );
@@ -117,7 +117,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         }
     }
     // REST definitions are passive until the complete ownership claim succeeds.
-    $rest_functions = array( 'tuougm_music_track_detail', 'render_track_detail', 'register_routes', 'player_response', 'detail_response' );
+    $rest_functions = array( 'tuougm_music_track_detail', 'render_track_detail', 'register_routes', 'player_response', 'detail_response', 'bind_public_tracks_cache', 'public_tracks_response', 'public_tracks_serve_headers' );
     $rest_collision = defined( 'TUOUGM_CORE_REST_LOADED' );
     foreach ( $rest_functions as $function ) {
         $rest_collision = $rest_collision || function_exists( 'TUOUGM\\Core\\Rest\\' . $function );

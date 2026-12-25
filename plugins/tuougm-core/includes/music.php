@@ -141,3 +141,113 @@ function tuougm_player_catalog() {
     return $albums;
 }
 
+/** Parse an ACF value without treating malformed values as public zero. */
+function public_level_value( int $id ): ?int {
+    if ( metadata_exists( 'post', $id, 'required_level' ) ) {
+        $value = get_post_meta( $id, 'required_level', true );
+    } else {
+        $field = function_exists( 'get_field_object' ) ? get_field_object( 'required_level', $id, false, false ) : false;
+        if ( ! is_array( $field ) || 'select' !== ( $field['type'] ?? '' ) ) {
+            return null;
+        }
+        // A missing required select is ambiguous even if ACF returns false.
+        // Only an optional field with an explicit zero default is conclusive.
+        if ( ! empty( $field['required'] ) || ! array_key_exists( 'default_value', $field )
+            || ! in_array( $field['default_value'], array( 0, '0' ), true ) ) {
+            return null;
+        }
+        $value = get_field( 'required_level', $id, false );
+        if ( false === $value || null === $value || '' === $value ) {
+            return 0;
+        }
+    }
+    return in_array( $value, array( 0, 1, 2, 3, '0', '1', '2', '3' ), true ) ? (int) $value : null;
+}
+
+/** True only for an unambiguously normal album. */
+function public_normal_album( int $id ): bool {
+    if ( metadata_exists( 'post', $id, 'archive_only' ) ) {
+        $value = get_post_meta( $id, 'archive_only', true );
+    } else {
+        $field = function_exists( 'get_field_object' ) ? get_field_object( 'archive_only', $id, false, false ) : false;
+        if ( ! is_array( $field ) || 'true_false' !== ( $field['type'] ?? '' ) ) {
+            return false;
+        }
+        $value = get_field( 'archive_only', $id, false );
+        if ( null === $value || '' === $value || false === $value ) {
+            if ( ! in_array( $field['default_value'] ?? false, array( false, 0, '0', null, '' ), true ) ) {
+                return false;
+            }
+            $value = false;
+        }
+    }
+    return in_array( $value, array( false, 0, '0' ), true );
+}
+
+/** Check the existing audio reference formats without contacting an audio host. */
+function public_audio_available( int $id ): bool {
+    $audio = get_post_meta( $id, 'track_audio', true );
+    if ( is_array( $audio ) ) {
+        $audio = $audio['url'] ?? null;
+    } elseif ( is_int( $audio ) || ( is_string( $audio ) && preg_match( '/^[1-9][0-9]*$/D', $audio ) ) ) {
+        $attachment = get_post( (int) $audio );
+        if ( ! $attachment || 'attachment' !== $attachment->post_type || 'trash' === $attachment->post_status
+            || ! str_starts_with( (string) get_post_mime_type( $attachment ), 'audio/' ) ) {
+            return false;
+        }
+        $audio = wp_get_attachment_url( $attachment->ID );
+    }
+    if ( ! is_string( $audio ) || ! filter_var( $audio, FILTER_VALIDATE_URL ) ) {
+        return false;
+    }
+    $parts = wp_parse_url( $audio );
+    return is_array( $parts ) && in_array( strtolower( $parts['scheme'] ?? '' ), array( 'http', 'https' ), true )
+        && ! empty( $parts['host'] ) && ! isset( $parts['user'] ) && ! isset( $parts['pass'] );
+}
+
+/** Read only the public projection; never construct the private player catalog. */
+function public_tracks(): array {
+    $query = new \WP_Query( array(
+        'post_type' => 'music_album', 'post_status' => 'publish', 'has_password' => false,
+        'posts_per_page' => -1, 'fields' => 'ids', 'no_found_rows' => true,
+        'suppress_filters' => true, 'ignore_sticky_posts' => true,
+        'orderby' => array( 'menu_order' => 'ASC', 'ID' => 'DESC' ),
+    ) );
+    $tracks = array();
+    foreach ( $query->posts as $album_id ) {
+        $album_id = (int) $album_id;
+        $album = get_post( $album_id );
+        if ( ! $album || 'music_album' !== $album->post_type || 'publish' !== $album->post_status
+            || '' !== $album->post_password || 0 !== public_level_value( $album_id ) || ! public_normal_album( $album_id ) ) {
+            continue;
+        }
+        // ACF stores relationship IDs in post meta, independently of its return format.
+        $related = get_post_meta( $album_id, 'album_tracks', true );
+        if ( ! is_array( $related ) ) {
+            continue;
+        }
+        foreach ( $related as $item ) {
+            $item = is_object( $item ) ? ( $item->ID ?? null ) : $item;
+            if ( ! ( is_int( $item ) && $item > 0 ) && ! ( is_string( $item ) && preg_match( '/^[1-9][0-9]*$/D', $item )
+                && (string) (int) $item === $item ) ) {
+                continue;
+            }
+            $id = (int) $item;
+            if ( isset( $tracks[ $id ] ) ) {
+                continue;
+            }
+            $track = get_post( $id );
+            if ( ! $track || 'music_track' !== $track->post_type || 'publish' !== $track->post_status
+                || '' !== $track->post_password || ! public_audio_available( $id ) ) {
+                continue;
+            }
+            $title = html_entity_decode( (string) $track->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+            if ( '' === trim( $title ) ) {
+                continue;
+            }
+            $tracks[ $id ] = array( 'id' => $id, 'title' => $title );
+        }
+    }
+    return array_values( $tracks );
+}
+
