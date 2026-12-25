@@ -28,6 +28,45 @@
   const REST_NONCE = window.tuougmPlayerConfig && window.tuougmPlayerConfig.restNonce
     ? window.tuougmPlayerConfig.restNonce
     : '';
+  // Capture the full-document TOP URL before any Swup navigation can occur.
+  const landingUrl = window.tuougmPlayerConfig && window.tuougmPlayerConfig.landingTop === true
+    ? location.href : null;
+  const landingSearch = landingUrl ? location.search : '';
+  const landingParams = new URLSearchParams(landingSearch);
+  let landingPending = !!landingUrl && (landingParams.has('album') || landingParams.has('track'));
+
+  function cancelLanding() {
+    landingPending = false;
+  }
+
+  function onEarlyPlayerInteraction(event) {
+    if (event.target && typeof event.target.closest === 'function' && event.target.closest(
+      '.player, .audio-player, [data-player-album], [data-player-track]'
+    )) cancelLanding();
+  }
+
+  function onLandingPageShow(event) {
+    if (event.persisted) cancelLanding();
+  }
+
+  if (landingPending) {
+    ['pointerdown', 'touchstart', 'keydown', 'click', 'change'].forEach(function(name) {
+      document.addEventListener(name, onEarlyPlayerInteraction, true);
+    });
+    window.addEventListener('popstate', cancelLanding);
+    window.addEventListener('pagehide', cancelLanding);
+    window.addEventListener('pageshow', onLandingPageShow);
+  }
+
+  function finishLanding() {
+    cancelLanding();
+    ['pointerdown', 'touchstart', 'keydown', 'click', 'change'].forEach(function(name) {
+      document.removeEventListener(name, onEarlyPlayerInteraction, true);
+    });
+    window.removeEventListener('popstate', cancelLanding);
+    window.removeEventListener('pagehide', cancelLanding);
+    window.removeEventListener('pageshow', onLandingPageShow);
+  }
 
   const PLAYER_DEBUG_LOG_KEY = 'tuougmPlayerDebugLog';
   const PLAYER_DEBUG_ENABLED_KEY = 'tuougmPlayerDebugEnabled';
@@ -1084,10 +1123,21 @@ function handleEnded() {
       renderAlbumSelector();
       initPlayer();
 
+      // A pending request must never replace a user's selection or playback.
+      const hasPlayerState = !!globalCurrentAlbum || !!(globalCurrentAudio && (
+        !globalCurrentAudio.paused || globalCurrentAudio.currentSrc || globalCurrentAudio.getAttribute('src')
+      ));
+      let landing = null;
+      if (landingPending && location.href === landingUrl && !hasPlayerState && window.tuougmPlayerLanding) {
+        landing = window.tuougmPlayerLanding.resolve(landingSearch, playerData.albums);
+      }
+      finishLanding();
+      if (landing) setAlbum(landing.albumId, landing.index, false);
+
       // API取得後は1枚目のアルバム・1曲目を選択状態にする。
       // 音源はまだロードせず、再生時に読み込む。
       const albums = getNormalAlbums();
-      if (albums.length) {
+      if (!landing && !hasPlayerState && albums.length) {
         const firstAlbum = albums[0];
         if (firstAlbum.tracks && firstAlbum.tracks.length) {
           setAlbum(firstAlbum.id, 0, false);
@@ -1096,6 +1146,7 @@ function handleEnded() {
 
       $('.audio-player[data-player-album]').each(function(){ initAudioPlayer($(this)); });
     } catch (error) {
+      finishLanding();
       console.error('[TUOUGM] Player data could not be loaded.', error);
     }
   }
@@ -1113,5 +1164,10 @@ function handleEnded() {
     recordPlayerDebugEvent('pagehide');
   });
 
-  $(function(){ loadPlayerData(); });
+  $(function(){
+    if (landingPending && window.tuougmSwup && window.tuougmSwup.hooks) {
+      window.tuougmSwup.hooks.on('visit:start', cancelLanding);
+    }
+    loadPlayerData();
+  });
 })(jQuery);
