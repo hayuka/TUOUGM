@@ -22,15 +22,18 @@ function tuougm_music_track_detail( $track_id, $album_id = 0, $locale = 'ja' ) {
     }
     foreach ( $ids as $id ) {
         $post = get_post( $id );
+        $required = \TUOUGM\Core\Music\public_level_value( (int) $id );
         if ( ! $post || 'music_album' !== $post->post_type || 'publish' !== $post->post_status || '' !== $post->post_password
-            || (int) get_field( 'required_level', $id ) > $level ) {
+            || null === $required || $required > $level ) {
             continue;
         }
-        $related = get_field( 'album_tracks', $id );
+        $related = get_field( 'album_tracks', $id, false );
         if ( ! is_array( $related ) ) {
             continue;
         }
-        $related = array_map( static function ( $item ) { return is_object( $item ) ? (int) $item->ID : (int) $item; }, $related );
+        $related = array_map( static function ( $item ) {
+            return \TUOUGM\Core\Music\public_positive_id( is_object( $item ) ? ( $item->ID ?? null ) : $item );
+        }, $related );
         if ( ! in_array( (int) $track_id, $related, true ) ) {
             continue;
         }

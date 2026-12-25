@@ -25,7 +25,8 @@ function track( $atts ): string {
     $id = absint( $atts['id'] );
     if ( ! $id || 'music_track' !== get_post_type( $id ) ) { return ''; }
     $post = get_post( $id );
-    if ( ! $post || 'publish' !== $post->post_status ) { return ''; }
+    if ( ! $post || 'publish' !== $post->post_status
+        || is_wp_error( tuougm_music_track_detail( $id ) ) ) { return ''; }
     $title = trim( (string) $atts['label'] );
     return render_button( 'track', $id, '' === $title ? get_the_title( $id ) : $title );
 }

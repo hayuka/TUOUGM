@@ -31,6 +31,10 @@ function tuougm_get_album_data($album_id) {
         return [];
     }
 
+    $required_level = public_level_value( $album_id );
+    if ( null === $required_level ) {
+        return array();
+    }
     $artist_name = trim( (string) get_field( 'artist_name', $album_id ) );
 
     $album = [
@@ -46,12 +50,12 @@ function tuougm_get_album_data($album_id) {
             'the_content',
             get_post_field('post_content', $album_id)
         ),
-        'required_level' => (int) get_field('required_level', $album_id),
+        'required_level' => $required_level,
         'tracks'         => [],
     ];
 
     // Preserve the stored album relationship order.
-    $track_ids = get_field('album_tracks', $album_id);
+    $track_ids = get_field( 'album_tracks', $album_id, false );
 
     if (!empty($track_ids) && is_array($track_ids)) {
 
@@ -62,6 +66,10 @@ function tuougm_get_album_data($album_id) {
                 $track_id = $track_id->ID;
             }
 
+            $track_id = public_positive_id( $track_id );
+            if ( null === $track_id ) {
+                continue;
+            }
             $track = tuougm_get_track_data($track_id);
 
             if (!empty($track)) {

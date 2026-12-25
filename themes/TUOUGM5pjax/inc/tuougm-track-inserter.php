@@ -612,7 +612,7 @@ function tuougm_track_inserter_shortcode( $atts ) {
 
 	$track = get_post( $track_id );
 
-	if ( ! $track || 'publish' !== $track->post_status ) {
+	if ( ! $track || 'publish' !== $track->post_status || is_wp_error( tuougm_music_track_detail( $track_id ) ) ) {
 		return '';
 	}
 

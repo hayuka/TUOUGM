@@ -43,6 +43,12 @@ function get_the_post_thumbnail_url( $id, $size ) { return false; }
 function tuougm_get_track_language_url( $id, $locale ) { return '/track/'; }
 function verify_buffer( $ok, $message ) { if ( ! $ok ) { throw new RuntimeException( $message ); } }
 
+function get_field_object( $name, $id, $format = false, $load = false ) {
+    return array( 'type' => 'select', 'choices' => array( 0 => 'public' ), 'required' => true );
+}
+function metadata_exists( $type, $id, $key ) { return true; }
+function get_post_meta( $id, $key, $single ) { return 2; }
+require dirname( __DIR__ ) . '/includes/music.php';
 require dirname( __DIR__ ) . '/includes/rest.php';
 $theme = file_get_contents( dirname( __DIR__, 3 ) . '/themes/TUOUGM5pjax/functions.php' );
 $start = strpos( $theme, 'if ( $tuougm_core_membership_claimed ) {' );

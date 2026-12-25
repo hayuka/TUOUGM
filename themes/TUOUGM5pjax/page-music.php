@@ -7,7 +7,7 @@ $locale = 'en_US' === $loc ? 'en_US' : get_locale();
 $is_english = 'en_US' === $locale;
 $access_level = function_exists( 'tuougm_player_access_level' )
 	? tuougm_player_access_level()
-	: ( is_user_logged_in() ? (int) get_user_meta( get_current_user_id(), 'membership_level', true ) : 0 );
+	: 0;
 
 $music_albums = new WP_Query( array(
 	'post_type'           => 'music_album',

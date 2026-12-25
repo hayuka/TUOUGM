@@ -6,6 +6,43 @@
  */
 
 
+function tuougm_legacy_track_id( $value ): ?int {
+    $value = is_object( $value ) ? ( $value->ID ?? null ) : $value;
+    if ( is_int( $value ) ) {
+        return $value > 0 ? $value : null;
+    }
+    if ( ! is_string( $value ) || ! preg_match( '/^[1-9][0-9]*$/D', $value ) ) {
+        return null;
+    }
+    $id = (int) $value;
+    return $id > 0 && (string) $id === $value ? $id : null;
+}
+
+/** Resolve an unambiguous ACF album access level for the legacy owner. */
+function tuougm_legacy_required_level( int $id ): ?int {
+    if ( ! function_exists( 'get_field_object' ) ) {
+        return null;
+    }
+    $field = get_field_object( 'required_level', $id, false, false );
+    if ( ! is_array( $field ) || 'select' !== ( $field['type'] ?? '' )
+        || ! is_array( $field['choices'] ?? null ) || ! array_key_exists( 0, $field['choices'] ) ) {
+        return null;
+    }
+    if ( metadata_exists( 'post', $id, 'required_level' ) ) {
+        $value = get_post_meta( $id, 'required_level', true );
+    } else {
+        if ( ! empty( $field['required'] ) || ! array_key_exists( 'default_value', $field )
+            || ! in_array( $field['default_value'], array( 0, '0' ), true ) ) {
+            return null;
+        }
+        $value = get_field( 'required_level', $id, false );
+        if ( false === $value || null === $value || '' === $value ) {
+            return 0;
+        }
+    }
+    return in_array( $value, array( 0, 1, 2, 3, '0', '1', '2', '3' ), true ) ? (int) $value : null;
+}
+
 /**
  * Albumデータを取得
  *
@@ -21,6 +58,10 @@ function tuougm_get_album_data($album_id) {
         return [];
     }
 
+    $required_level = tuougm_legacy_required_level( $album_id );
+    if ( null === $required_level ) {
+        return array();
+    }
     $artist_name = trim( (string) get_field( 'artist_name', $album_id ) );
 
     $album = [
@@ -36,12 +77,12 @@ function tuougm_get_album_data($album_id) {
             'the_content',
             get_post_field('post_content', $album_id)
         ),
-        'required_level' => (int) get_field('required_level', $album_id),
+        'required_level' => $required_level,
         'tracks'         => [],
     ];
 
     // Albumに紐付けられたTrack
-    $track_ids = get_field('album_tracks', $album_id);
+    $track_ids = get_field( 'album_tracks', $album_id, false );
 
     if (!empty($track_ids) && is_array($track_ids)) {
 
@@ -52,6 +93,10 @@ function tuougm_get_album_data($album_id) {
                 $track_id = $track_id->ID;
             }
 
+            $track_id = tuougm_legacy_track_id( $track_id );
+            if ( null === $track_id ) {
+                continue;
+            }
             $track = tuougm_get_track_data($track_id);
 
             if (!empty($track)) {
