@@ -29,7 +29,7 @@ Use the site root or English TOP route with a positive decimal ID. These are pla
 
 Selection occurs once on full TOP document initialization. It does not start or preload audio, expand the player, or navigate. A valid authorized track takes precedence. An invalid or unavailable track falls back to a valid authorized album. Restricted normal-catalog items may be selected only when the current user's player catalog authorizes them. Archive-only content is excluded. Existing article-based archive playback remains unchanged.
 
-Duplicate, malformed, nonpositive and overflowing values are ignored for that parameter. If neither target qualifies, normal initialization remains in effect. Build URLs using the platform URL API and `searchParams.set` to encode values and avoid duplicates. Preserve existing UTM parameters. Never include credentials, access codes or audio URLs.
+Malformed, nonpositive and overflowing values are ignored for that parameter. The JavaScript validator also ignores duplicates visible in the final browser URL. WordPress may normalize duplicate parameters during a standard canonical redirect before JavaScript runs, so the original duplicates cannot be reliably rejected. If neither target qualifies, normal initialization remains in effect. External applications must build URLs using the platform URL API and `searchParams.set()` to encode values and prevent duplicates. Do not use `append()` for album or track IDs. Preserve existing UTM parameters. Never include credentials, access codes or audio URLs.
 
 ## Analytics and navigation
 
@@ -41,7 +41,7 @@ Swup navigation, browser history restoration and UI rerenders do not reapply sel
 
 1. Compare guest and authenticated public responses, schema, eligibility and deduplication.
 2. Verify GET, HEAD and OPTIONS without credentials, scoped CORS, server invalidation and HTTP TTL behavior.
-3. Test JP/EN TOP, valid and restricted authorized targets, archive exclusion, precedence, duplicates, malformed values and fallback.
+3. Test JP/EN TOP, valid and restricted authorized targets, archive exclusion, precedence, visible duplicates, canonical normalization, malformed values and fallback.
 4. Confirm no audio request, autoplay, expansion or navigation from selection. Check actual playback analytics and consent behavior.
 5. Verify Swup, history, desktop/mobile and external app error/empty states. Use separately authorized isolated fixtures for write-based testing.
 

@@ -56,9 +56,9 @@ HTTP TTL is 300 seconds. The OWNER accepts up to 300 seconds of stale public ide
 
 ## EXT-02 — Initial TOP selection
 
-Supported URLs are `/?album=123`, `/?track=456`, `/en/?album=123` and `/en/?track=456`. Apply only once per full TOP document initialization, after the existing authorized player catalog is ready. Do not run on Swup page views, history restoration or UI rerender. Preserve unrelated query parameters including UTM values. Do not redirect or rewrite the URL.
+Supported URLs are `/?album=123`, `/?track=456`, `/en/?album=123` and `/en/?track=456`. Apply only once per full TOP document initialization, after the existing authorized player catalog is ready. Do not run on Swup page views, history restoration or UI rerender. Preserve unrelated query parameters including UTM values. The landing implementation must not redirect or rewrite the URL. Standard WordPress canonical redirects remain in effect.
 
-Parse with `URLSearchParams.getAll`. Accept exactly one positive decimal safe integer per parameter. Reject signs, whitespace, decimals, exponent notation, overflow and duplicates for that parameter. A valid authorized track takes precedence. An invalid, unavailable or unauthorized track falls back to a valid authorized album. Otherwise retain normal initialization. Resolve IDs against the current authorized catalog, excluding archive-only albums even for members. For tracks in multiple eligible albums, select the first normal album in catalog order.
+Parse with `URLSearchParams.getAll`. Accept exactly one positive decimal safe integer per parameter. Reject signs, whitespace, decimals, exponent notation and overflow. Reject duplicates for that parameter when they are still present in the browser URL. Standard WordPress canonical redirects may normalize duplicates before JavaScript runs, so duplicate rejection is not guaranteed for the original request. External applications must use URLSearchParams.set() when constructing landing URLs to prevent duplicate parameters. A valid authorized track takes precedence. An invalid, unavailable or unauthorized track falls back to a valid authorized album. Otherwise retain normal initialization. Resolve IDs against the current authorized catalog, excluding archive-only albums even for members. For tracks in multiple eligible albums, select the first normal album in catalog order.
 
 Use the existing non-playing selection path, such as `setAlbum(id, index, false)`, after verifying it does not assign audio src, call load/play, expand the player or navigate. Do not synthesize clicks. Preserve current playback and user actions if a delayed catalog response races with interaction. Failed catalog requests retain existing behavior. Article-based archive playback remains unchanged.
 
@@ -72,7 +72,7 @@ Acceptance requires isolated, separately authorized testing before implementatio
 
 1. Compare guest and authenticated public responses and types. Exercise every eligibility row, shared tracks, missing and malformed ACF values, audio resolution and deterministic deduplication.
 2. Verify GET, HEAD, OPTIONS, wildcard CORS without credentials, unchanged CORS for other routes, no-store errors, 3600-second server expiry and immediate invalidation for each trigger. Exercise concurrent rebuilds and the accepted 300-second HTTP stale window.
-3. Verify JP/EN TOP URLs, normal restricted selections for authorized and unauthorized users, archive exclusion, precedence, duplicate and invalid parameters, fallback, UTM preservation and catalog failures.
+3. Verify JP/EN TOP URLs, normal restricted selections for authorized and unauthorized users, archive exclusion, precedence, duplicates visible to the validator, standard canonical normalization, invalid parameters, fallback, UTM preservation and catalog failures.
 4. Verify selection causes no audio request, playback, expansion or navigation. Check Swup, history, rerenders, desktop/mobile, existing playback and article archive behavior.
 5. Verify consent-gated `music_landing` if supported and unchanged `music_play`. Test external app empty/error states and URL encoding.
 
