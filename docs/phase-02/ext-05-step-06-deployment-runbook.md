@@ -1,0 +1,38 @@
+# EXT-05 STEP 06 — Production release runbook
+
+Status: preparation only. Production deployment requires separate OWNER approval of the exact source SHA and transfer manifest. No production upload, activation, workflow or Dry Run is authorized by this document.
+
+## Release and scope
+
+Release source is `a3c6757f8556c00d4fa40f6e016b70090f40fad6`; previous application source is `b8ada675f59ef0eac458e8d52d9b471e98f3d260`. Core moves from 0.7.0 to 0.8.0 with Ownership Contract 1.0. The [release manifest](ext-05-step-06-release-manifest.md) lists all 17 Core members, archive checksums, seven theme replacements and one new theme file. Packages are stored outside Git in the private directory named in that manifest. Theme ZIP members are relative to `wp-content/themes/TUOUGM5pjax/`.
+
+The manifest describes differences between approved Git baselines. It is not a claim about the current production filesystem. Preserve production-specific `index.html`, uploads, configuration, other plugins and all unlisted files. Never upload a whole theme or run the existing whole-theme workflow.
+
+## Fresh preflight and recovery gate
+
+1. Confirm the live site, active theme, Core 0.7.0 and plugin order in WordPress administration. Confirm PHP and WordPress meet the release headers (PHP 8.3, WordPress 7.1.5). The earlier OWNER-reported production versions are historical and must be reconfirmed.
+2. Export the complete current database with phpMyAdmin or the hosting backup facility. Download the active theme, Core runtime, `wp-config.php`, `.htaccess` and relevant hosting configuration through authorized private channels. Record timestamps, sizes, SHA-256, plugin ordering and permalink settings privately. Check SQL completeness and archive readability. Do not place backups in the web root or Git.
+3. Use authenticated FTPS with hostname/certificate validation and protected data connections. Verify `PROT P` or equivalent and download the eight target paths for hash comparison. Confirm `js/player-landing.js` is absent and `index.html` is preserved. Compare current files against the baseline hashes in the manifest. Stop on any difference, missing backup, TLS failure or unavailable recovery access. Reconcile production-specific changes with PM before any transfer.
+4. Keep the exact original Core 0.7.0 runtime and originals of all seven replacements in a private rollback package. Record the new file's prior absence. Validate package checksums and file coverage. Confirm hosting/file access can recover from an unavailable WordPress admin. Do not assume an older snapshot is current.
+5. Derive the expected production public ID set independently from the current private database and active ACF definitions. Inspect published password-free normal albums, unambiguous public access levels, applicable `archive_only` defaults, ordered `album_tracks` relationships, published tracks and valid audio attachment/file references. Deduplicate IDs and record reasons for exclusions. Use an authorized private export and read-only inspection; do not import or modify production. Anonymous MUSIC page IDs are a useful cross-check, not proof of audio-file availability. Compare exact ID sets after deployment. Production need not contain 27 tracks.
+6. Record read-only baseline routes, canonical/hreflang, REST headers, plugin order and representative playback. Confirm the transfer manifest and rollback package with OWNER. No cache purge, rewrite flush, database migration or URL replacement is planned.
+
+## Authorized deployment sequence
+
+1. Only after explicit approval, arrange a controlled low-traffic window. Deactivate Core 0.7.0 in WordPress administration and verify the existing theme's Legacy path and site availability. Record the original plugin order. If deactivation fails, stop.
+2. Install the verified Core 0.8.0 ZIP using the WordPress plugin upload replacement flow while Core is inactive. Confirm version, inactive state and unchanged third-party plugin order. Do not activate yet. Retain the original plugin package for rollback. If the host cannot safely replace an inactive plugin, stop and agree on an authorized FTPS alternative.
+3. Transfer only the new `js/player-landing.js`, then the replacement dependencies listed in the manifest. Transfer `inc/music-data.php` before `inc/music-track-detail.php`; transfer `js/player-landing.js` before the player script. Transfer `functions.php` last. Verify read-back SHA-256 for every file. Mixed intermediate files may briefly be visible, so do not assume atomic FTPS transfer. Stop on mismatch and restore affected originals.
+4. With Core inactive, verify Legacy TOP, MUSIC, MEMBERS, TRACK detail, shortcodes, language navigation and playback. Then activate Core 0.8.0 through WordPress administration. Verify the seven-domain claim through available safe mechanisms. If direct observation is unavailable, record functional evidence and its limitation. Do not introduce diagnostics.
+5. Verify public-tracks GET/HEAD/OPTIONS, exact independently derived ID set, unique integer IDs and string titles, wildcard CORS without credentials, public 300-second cache policy and no-store on authenticated/error responses. Check existing REST endpoints retain their headers and authorization. Verify restricted and archive-only exclusions.
+6. Test JP/EN landing URLs with actual eligible IDs, invalid and restricted targets, track-to-album fallback, UTM preservation and no autoplay or audio preload. Manually play, seek, use previous/next and repeat, open Track Detail, and navigate with Swup and language switching. Verify existing membership restrictions with authorized accounts only. Check desktop/mobile and PHP logs. Request physical OWNER review where needed.
+7. Compare plugin ordering, source hashes, ACF/Bogo metadata and relevant database fingerprints with the fresh baseline. Runtime transients and view counters may change; investigate unexplained content, user, relationship or configuration changes. Record acceptance and monitor before closing the window.
+
+## Rollback
+
+On a fatal error, unexpected authorization, missing public tracks, playback regression or integrity mismatch, stop transfers and notify OWNER. Deactivate Core if possible. Restore the exact fresh originals of the seven replacement files, with `functions.php` last, and remove the new landing file only if it was absent before deployment and removal is authorized. Verify hashes and Legacy behavior. Restore the original Core 0.7.0 files from the verified private backup, then restore its prior activation state and relative plugin ordering. Recheck routes, access control and playback. If administration is unavailable, use the preverified hosting/FTPS recovery access to restore the affected files; do not delete the plugin or edit database options ad hoc. Full database restore requires separate OWNER approval.
+
+## Compatibility and limitations
+
+Core 0.8.0 and the theme changes are tested together locally. Ownership is atomic and Legacy is available when Core is inactive or rejects the claim. The new endpoint is available only after Core activation. The old theme with new Core and new theme with Core inactive are transition states, not release acceptance states. Verify each on the actual host; stop on unexpected behavior. No production filesystem or database was changed during preparation.
+
+Future hosting caches may retain public responses for up to 300 seconds. No new server cache or optimization is included. The observed initial CLI dispatch query increase from 56 to 146 is a non-blocking performance follow-up, not a per-request production measurement.
