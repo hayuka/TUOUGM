@@ -194,6 +194,30 @@ function public_level_value( int $id ): ?int {
 /** True only for an unambiguously normal album. */
 function public_normal_album( int $id ): bool {
     $field = public_field( $id, 'archive_only', 'true_false' );
+    // Older albums may lack the ACF reference even though the field group
+    // applies to them. Resolve only an unambiguous active definition.
+    if ( ! metadata_exists( 'post', $id, '_archive_only' ) ) {
+        $field = null;
+        $matches = array();
+        if ( function_exists( 'acf_get_field_groups' ) && function_exists( 'acf_get_fields' ) ) {
+            foreach ( (array) acf_get_field_groups( array( 'post_id' => $id ) ) as $group ) {
+                if ( empty( $group['active'] ) ) {
+                    continue;
+                }
+                foreach ( (array) acf_get_fields( $group ) as $candidate ) {
+                    if ( ( $candidate['name'] ?? '' ) === 'archive_only' ) {
+                        $matches[] = $candidate;
+                    }
+                }
+            }
+        }
+        if ( 1 === count( $matches ) && ! empty( $matches[0]['key'] )
+            && ( $matches[0]['type'] ?? '' ) === 'true_false'
+            && array_key_exists( 'default_value', $matches[0] )
+            && in_array( $matches[0]['default_value'], array( false, 0, '0' ), true ) ) {
+            $field = $matches[0];
+        }
+    }
     if ( ! $field ) {
         return false;
     }

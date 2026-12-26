@@ -31,6 +31,8 @@ function metadata_exists( $type, $id, $key ) { return array_key_exists( $key, $G
 function get_post_meta( $id, $key, $single ) { return $GLOBALS['meta'][$id][$key] ?? ''; }
 function get_field_object( $key, $id, $format, $load ) { return $GLOBALS['definitions'][$id][$key] ?? false; }
 function get_field( $key, $id, $format = true ) { return $GLOBALS['defaults'][$id][$key] ?? false; }
+function acf_get_field_groups( $args ) { return $GLOBALS['fixture_groups'][$args['post_id']] ?? array(); }
+function acf_get_fields( $group ) { return $GLOBALS['fixture_fields'][$group['key']] ?? array(); }
 function get_attached_file( $id ) { return 200 === $id ? __FILE__ : false; }
 function wp_get_attachment_url( $id ) { return $GLOBALS['attachments'][$id] ?? false; }
 function get_post_mime_type( $post ) { return $post->post_mime_type ?? ''; }
@@ -57,7 +59,7 @@ $cache = $meta = $definitions = $defaults = $attachments = $posts = array();
 $albums = array( 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22 );
 foreach ( $albums as $id ) {
     $posts[$id] = (object) array( 'post_type' => 'music_album', 'post_status' => 'publish', 'post_password' => '' );
-    $meta[$id] = array( 'required_level' => '0', 'archive_only' => '0', 'album_tracks' => array( 100, 101 ) );
+    $meta[$id] = array( 'required_level' => '0', 'archive_only' => '0', '_archive_only' => 'field_fixture_archive', 'album_tracks' => array( 100, 101 ) );
     $definitions[$id] = array(
         'required_level' => array( 'type' => 'select', 'required' => 1, 'choices' => array( 0 => 'public', 2 => 'restricted', 3 => 'restricted' ) ),
         'archive_only' => array( 'type' => 'true_false', 'default_value' => 0 ),
@@ -69,7 +71,7 @@ foreach ( range( 100, 108 ) as $id ) {
     $meta[$id]['track_audio'] = 'https://example.invalid/audio.mp3';
     $definitions[$id]['track_audio'] = array( 'type' => 'file' );
 }
-$meta[10]['album_tracks'] = array( 100, '101', 102, 103, 104, 105, 106, 107, 108, '01', 'invalid' );
+$meta[10]['album_tracks'] = array( 100, '101', 102, 103, 104, 105, 106, 107, 108, '01', 'invalid', 100, 101 );
 $posts[102]->post_status = 'draft';
 $posts[103]->post_password = 'fixture';
 $meta[104]['track_audio'] = '';
@@ -109,6 +111,38 @@ $definitions[16]['required_level']['required'] = 1;
 $definitions[10]['archive_only']['type'] = 'text';
 verify_public( ! \TUOUGM\Core\Music\public_normal_album( 10 ), 'incompatible archive definition' );
 $definitions[10]['archive_only']['type'] = 'true_false';
+// A missing post reference is resolved only from one applicable active group.
+$archive_field = array( 'key' => 'field_fixture_archive', 'name' => 'archive_only',
+    'type' => 'true_false', 'default_value' => 0 );
+$fixture_groups[23] = array( array( 'key' => 'group_a', 'active' => true ) );
+$fixture_fields['group_a'] = array( $archive_field );
+verify_public( \TUOUGM\Core\Music\public_normal_album( 23 ), 'applicable false default' );
+$meta[23]['archive_only'] = '0';
+verify_public( \TUOUGM\Core\Music\public_normal_album( 23 ), 'stored false' );
+foreach ( array( '1', '', 'false', array( 0 ), 2 ) as $value ) {
+    $meta[23]['archive_only'] = $value;
+    verify_public( ! \TUOUGM\Core\Music\public_normal_album( 23 ), 'stored non-false rejected' );
+}
+unset( $meta[23]['archive_only'] );
+$fixture_fields['group_a'][0]['default_value'] = 1;
+verify_public( ! \TUOUGM\Core\Music\public_normal_album( 23 ), 'true default rejected' );
+unset( $fixture_fields['group_a'][0]['default_value'] );
+verify_public( ! \TUOUGM\Core\Music\public_normal_album( 23 ), 'missing default rejected' );
+$fixture_fields['group_a'] = array( $archive_field );
+$fixture_groups[23][0]['active'] = false;
+verify_public( ! \TUOUGM\Core\Music\public_normal_album( 23 ), 'inactive group rejected' );
+$fixture_groups[23] = array();
+verify_public( ! \TUOUGM\Core\Music\public_normal_album( 23 ), 'non-applicable group rejected' );
+$fixture_groups[23] = array( array( 'key' => 'group_a', 'active' => true ), array( 'key' => 'group_b', 'active' => true ) );
+$fixture_fields['group_b'] = array( array_merge( $archive_field, array( 'key' => 'field_conflict' ) ) );
+verify_public( ! \TUOUGM\Core\Music\public_normal_album( 23 ), 'conflicting definitions rejected' );
+$fixture_groups[23] = array( array( 'key' => 'group_a', 'active' => true ) );
+$fixture_fields['group_a'][0]['type'] = 'text';
+verify_public( ! \TUOUGM\Core\Music\public_normal_album( 23 ), 'incompatible fallback rejected' );
+$fixture_fields['group_a'] = array( $archive_field );
+$meta[23]['_archive_only'] = 'field_unknown';
+verify_public( ! \TUOUGM\Core\Music\public_normal_album( 23 ), 'unresolved explicit reference rejected' );
+unset( $meta[23], $fixture_groups[23], $fixture_fields['group_a'], $fixture_fields['group_b'] );
 $definitions[100]['track_audio']['type'] = 'text';
 verify_public( ! \TUOUGM\Core\Music\public_audio_available( 100 ), 'incompatible audio definition' );
 $definitions[100]['track_audio']['type'] = 'file';
