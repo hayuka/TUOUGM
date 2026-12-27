@@ -1,0 +1,9 @@
+@use "variables" as v;
+.container { width: 90%; max-width: v.$container-max; margin-inline: auto; }
+.section { padding-block: v.$section-space; }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.section-heading .section-title { margin-bottom: 0; }
+.align-end { display: flex; justify-content: flex-end; }
+@media (max-width: v.$mobile) {
+  .section { padding-block: v.$section-space-small; }
+}

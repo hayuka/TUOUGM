@@ -1,0 +1,6 @@
+body { font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; font-size: clamp(16px, 1.13vw, 22px); line-height: 1.65; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+.section-title { margin-bottom: 1em; font-family: var(--heading-font); font-weight: var(--heading-weight); letter-spacing: var(--heading-tracking); font-size: clamp(32px, 3.12vw, 60px); }
+.section-note { color: var(--text-muted); font-size: .85em; margin: .5em 0 1.25em; }
+.eyebrow { color: var(--text-meta); font-size: .75em; font-weight: 600; line-height: 1.35; }
+.text-link { color: var(--text); font-size: .8em; font-weight: 700; border-bottom: 2px solid var(--accent); }

@@ -1,0 +1,18 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; }
+body { margin: 0; background: var(--page-bg); color: var(--text); }
+img, picture { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, summary { font: inherit; }
+button:not(:disabled), summary { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+p { margin: 0 0 1em; }
+.skip-link { position: fixed; z-index: 20; top: 0; left: 1rem; padding: .75rem; background: var(--button-bg); color: var(--button-text); transform: translateY(-150%); }
+.skip-link:focus { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

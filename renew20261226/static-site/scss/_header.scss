@@ -1,0 +1,33 @@
+@use "variables" as v;
+.site-header { position: fixed; inset: 0 0 auto; z-index: 5; background: linear-gradient(var(--page-bg), transparent); }
+.header-inner { width: 90%; max-width: 1800px; margin-inline: auto; display: flex; justify-content: space-between; align-items: center; min-height: 80px; gap: 2rem; }
+.site-logo { display: block; width: clamp(120px, 10vw, 190px); }
+.site-nav { display: flex; align-items: center; gap: clamp(1rem, 2vw, 2.75rem); font-size: clamp(12px, 1vw, 18px); font-weight: 700; }
+.language-links { display: flex; gap: .5rem; }
+.language-links [aria-current] { color: var(--text); border-bottom: 2px solid var(--nav-active); }
+.site-header.is-hidden { transform: translateY(-110%); }
+.site-header:focus-within { transform: none; }
+.menu-toggle { display: none; }
+@media (max-width: 63.999rem) {
+  .site-header, .site-header.is-hidden { position: absolute; transform: none; }
+  .header-inner { min-height: 64px; }
+  .site-nav { display: none; position: fixed; top: 68px; right: 5%; width: min(90%, 22rem); background: var(--surface-bg); border: 1px solid var(--border); padding: 1rem; z-index: 7; flex-direction: column; align-items: stretch; gap: 0; font-size: 1rem; }
+  .site-nav a, .language-links { padding: .65rem; }
+  .site-nav.is-open { display: flex; }
+  .menu-toggle { position: fixed; z-index: 8; top: 12px; right: 5%; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--border); background: var(--surface-bg); color: var(--text); }
+}
+.menu-toggle span { font-size: 0; width: 20px; height: 14px; border-block: 2px solid var(--text); position: relative; }
+.menu-toggle span::after { content: ""; position: absolute; inset: 4px 0 auto; border-top: 2px solid var(--text); }
+
+.site-header.is-scrolled { background: var(--surface-bg); }
+@media (max-width: 63.999rem) {
+  .site-header.is-scrolled { background: transparent; }
+  html:not(.js) .site-nav { display: flex; position: absolute; top: 64px; right: 0; }
+  html:not(.js) .menu-toggle { display: none; }
+}
+@media (min-width: 64rem) {
+  .site-logo { width: clamp(150px, 12.5vw, 240px); }
+}
+@media (max-width: 63.999rem) {
+  .site-logo { width: 150px; }
+}

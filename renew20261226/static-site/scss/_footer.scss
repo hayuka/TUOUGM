@@ -1,0 +1,11 @@
+.site-footer { border-top: 1px solid var(--border); padding-block: 3rem 1.5rem; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; }
+.footer-logo { display: block; max-width: 180px; margin-bottom: 1rem; }
+.footer-grid nav { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; font-size: .85em; }
+.footer-grid h2 { font-size: .8em; color: var(--text-muted); margin-bottom: .5rem; }
+.footer-bottom { border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1rem; font-size: .7em; color: var(--text-muted); }
+@media (max-width: 47.99rem) {
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .footer-grid > :first-child { grid-column: 1 / -1; }
+  .footer-bottom { flex-wrap: wrap; }
+}
