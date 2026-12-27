@@ -5,6 +5,7 @@ img, picture { display: block; max-width: 100%; }
 img { height: auto; }
 a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; }
+a, button, summary { transition: color 240ms, background-color 240ms, border-color 240ms, opacity 240ms, transform 240ms; }
 button, summary { font: inherit; }
 button:not(:disabled), summary { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
@@ -14,5 +15,5 @@ p { margin: 0 0 1em; }
 .skip-link { position: fixed; z-index: 20; top: 0; left: 1rem; padding: .75rem; background: var(--button-bg); color: var(--button-text); transform: translateY(-150%); }
 .skip-link:focus { transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }

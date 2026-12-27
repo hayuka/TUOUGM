@@ -54,6 +54,10 @@ a:hover {
   text-decoration: underline;
 }
 
+a, button, summary {
+  transition: color 240ms, background-color 240ms, border-color 240ms, opacity 240ms, transform 240ms;
+}
+
 button, summary {
   font: inherit;
 }
@@ -100,6 +104,7 @@ p {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
 .container {
@@ -315,8 +320,20 @@ h1, h2, h3 {
   .site-nav a, .language-links {
     padding: 0.65rem;
   }
-  .site-nav.is-open {
+  .js .site-nav {
     display: flex;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 240ms, transform 240ms, visibility 0s linear 240ms;
+  }
+  .js .site-nav.is-open {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0s;
   }
   .menu-toggle {
     position: fixed;
@@ -375,6 +392,10 @@ h1, h2, h3 {
     width: 150px;
   }
 }
+.menu-toggle[aria-expanded=true] {
+  border-color: var(--text);
+}
+
 .site-footer {
   border-top: 1px solid var(--border);
   padding-block: 3rem 1.5rem;
@@ -484,11 +505,19 @@ body {
 }
 
 .transport button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
   padding: 0.15rem 0.4rem;
   border: 0;
   background: transparent;
   color: var(--text);
   opacity: 1;
+}
+
+.transport button:hover {
+  color: var(--text-muted);
 }
 
 .music-library {
@@ -499,7 +528,41 @@ body {
 }
 
 .music-library summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   list-style: none;
+}
+
+.library-chevron {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 10px;
+  transition: transform 240ms;
+}
+
+.library-chevron::before, .library-chevron::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  width: 55%;
+  height: 2px;
+  background: currentColor;
+}
+
+.library-chevron::before {
+  left: 0;
+  transform: rotate(-45deg);
+}
+
+.library-chevron::after {
+  right: 0;
+  transform: rotate(45deg);
+}
+
+.music-library[open] .library-chevron {
+  transform: rotate(180deg);
 }
 
 .music-library summary::-webkit-details-marker {
@@ -551,19 +614,15 @@ body {
     font-size: 10px;
   }
 }
-.repeat-control {
-  display: none;
-}
-
 @media (max-width: 47.99rem) {
   body {
-    padding-bottom: 100px;
+    padding-bottom: 112px;
   }
   .music-player {
-    height: 100px;
+    height: 112px;
   }
   .music-player {
-    grid-template-rows: 36px 30px 20px;
+    grid-template-rows: 44px 44px 16px;
   }
   .player-controls {
     display: contents;
@@ -578,8 +637,53 @@ body {
     grid-row: 3;
     width: 100%;
   }
-  .repeat-control {
-    display: inline-block;
+  .transport button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .transport button[aria-label=再生] .transport-icon {
+    font-size: 1.4em;
+  }
+  .repeat-control .transport-icon {
+    font-size: 2em;
+    line-height: 1;
+  }
+  .music-library summary {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .library-label {
+    display: none;
+  }
+  .library-chevron {
+    width: 24px;
+    height: 20px;
+  }
+  .library-chevron::before, .library-chevron::after {
+    top: 9px;
+    height: 3px;
+  }
+}
+@supports selector(details::details-content) {
+  .music-library::details-content {
+    opacity: 0;
+    transition: opacity 240ms, content-visibility 240ms allow-discrete;
+  }
+  .music-library[open]::details-content {
+    opacity: 1;
+  }
+  .library-panel {
+    transform: translateY(6px);
+    transition: transform 240ms;
+  }
+  .music-library[open] .library-panel {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-library::details-content, .library-panel, .library-chevron, .js .site-nav {
+    transition: none !important;
   }
 }
 .hero {

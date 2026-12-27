@@ -13,7 +13,8 @@
   .header-inner { min-height: 64px; }
   .site-nav { display: none; position: fixed; top: 68px; right: 5%; width: min(90%, 22rem); background: var(--surface-bg); border: 1px solid var(--border); padding: 1rem; z-index: 7; flex-direction: column; align-items: stretch; gap: 0; font-size: 1rem; }
   .site-nav a, .language-links { padding: .65rem; }
-  .site-nav.is-open { display: flex; }
+  .js .site-nav { display: flex; visibility: hidden; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity 240ms, transform 240ms, visibility 0s linear 240ms; }
+  .js .site-nav.is-open { visibility: visible; opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
   .menu-toggle { position: fixed; z-index: 8; top: 12px; right: 5%; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--border); background: var(--surface-bg); color: var(--text); }
 }
 .menu-toggle span { font-size: 0; width: 20px; height: 14px; border-block: 2px solid var(--text); position: relative; }
@@ -31,3 +32,5 @@
 @media (max-width: 63.999rem) {
   .site-logo { width: 150px; }
 }
+
+.menu-toggle[aria-expanded="true"] { border-color: var(--text); }
