@@ -3,8 +3,6 @@
   const header = document.querySelector('.site-header');
   const nav = document.querySelector('.site-nav');
   const toggle = document.querySelector('.menu-toggle');
-  const slot = document.querySelector('.player-slot');
-  const player = document.querySelector('.music-player');
   const desktop = window.matchMedia('(min-width: 64rem)');
   let lastY = window.scrollY;
   let pending = false;
@@ -39,7 +37,6 @@
 
   function update() {
     const y = Math.max(0, window.scrollY);
-    player.classList.toggle('is-fixed', slot.getBoundingClientRect().top <= 0);
     header.classList.toggle('is-scrolled', y > 80);
     if (desktop.matches && Math.abs(y - lastY) > 3) {
       header.classList.toggle('is-hidden', y > 100 && y > lastY);
