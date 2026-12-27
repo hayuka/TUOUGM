@@ -274,12 +274,13 @@ h1, h2, h3 {
 
 .language-links {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
+  color: var(--text);
 }
 
 .language-links [aria-current] {
-  color: var(--text);
-  border-bottom: 2px solid var(--nav-active);
+  color: var(--nav-active);
 }
 
 .menu-toggle {
@@ -309,8 +310,11 @@ h1, h2, h3 {
     gap: 0;
     font-size: 1rem;
   }
-  .site-nav a, .language-links {
+  .site-nav > a, .language-links > * {
     padding: 0.65rem;
+  }
+  .language-links {
+    gap: 0;
   }
   .js .site-nav {
     display: flex;
