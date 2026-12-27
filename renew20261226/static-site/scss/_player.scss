@@ -2,6 +2,10 @@ $player-height: 76px;
 body { padding-bottom: $player-height; }
 .music-player { position: fixed; bottom: 0; left: 0; right: 0; height: $player-height; background: var(--surface-bg); border-block: 1px solid var(--border); display: grid; grid-template-columns: 1fr minmax(220px, 2fr) 1fr; align-items: center; gap: 1rem; padding-inline: 5%; font-size: 12px; z-index: 4; }
 .player-track, .seek { display: flex; align-items: center; gap: .6rem; }
+.player-track { min-width: 0; }
+.track-title { min-width: 0; overflow: hidden; white-space: nowrap; container-type: inline-size; flex: 1; }
+.track-title-text { display: block; width: max-content; max-width: none; }
+.music-player[data-player-state="playing"] .track-title.is-overflowing .track-title-text { animation: track-scroll 8s ease-in-out 1s infinite alternate; }
 .record-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); font-size: 24px; }
 .player-controls { display: grid; justify-items: center; gap: .15rem; }
 .seek { width: 100%; color: var(--text-muted); font-size: 10px; }
@@ -31,13 +35,10 @@ body { padding-bottom: $player-height; }
   .player-controls { display: contents; }
   .transport { --control-size: 44px; grid-column: 1 / -1; grid-row: 1; justify-self: center; }
   .transport button { min-width: 44px; min-height: 44px; }
-  .transport button[aria-label="再生"] .transport-icon { font-size: 1.4em; }
+  .transport .play-toggle .transport-icon { font-size: 1.4em; }
   .repeat-control .transport-icon { font-size: 2em; line-height: 1; }
   .player-track { grid-column: 1; grid-row: 2; min-width: 0; font-size: 11px; }
   .record-icon { flex: none; width: 24px; height: 24px; font-size: 15px; }
-  .track-title { min-width: 0; overflow: hidden; white-space: nowrap; container-type: inline-size; flex: 1; }
-  .track-title-text { display: block; width: max-content; max-width: none; }
-  .music-player[data-player-state="playing"] .track-title.is-overflowing .track-title-text { animation: track-scroll 8s ease-in-out 1s infinite alternate; }
   .music-library { grid-column: 2; grid-row: 2; font-size: 10px; }
   .music-library summary { min-width: 44px; min-height: 44px; justify-content: center; }
   .library-label { display: none; }

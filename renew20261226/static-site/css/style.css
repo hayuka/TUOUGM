@@ -477,6 +477,28 @@ body {
   gap: 0.6rem;
 }
 
+.player-track {
+  min-width: 0;
+}
+
+.track-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  container-type: inline-size;
+  flex: 1;
+}
+
+.track-title-text {
+  display: block;
+  width: max-content;
+  max-width: none;
+}
+
+.music-player[data-player-state=playing] .track-title.is-overflowing .track-title-text {
+  animation: track-scroll 8s ease-in-out 1s infinite alternate;
+}
+
 .record-icon {
   display: grid;
   place-items: center;
@@ -635,7 +657,7 @@ body {
     min-width: 44px;
     min-height: 44px;
   }
-  .transport button[aria-label=再生] .transport-icon {
+  .transport .play-toggle .transport-icon {
     font-size: 1.4em;
   }
   .repeat-control .transport-icon {
@@ -653,21 +675,6 @@ body {
     width: 24px;
     height: 24px;
     font-size: 15px;
-  }
-  .track-title {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    container-type: inline-size;
-    flex: 1;
-  }
-  .track-title-text {
-    display: block;
-    width: max-content;
-    max-width: none;
-  }
-  .music-player[data-player-state=playing] .track-title.is-overflowing .track-title-text {
-    animation: track-scroll 8s ease-in-out 1s infinite alternate;
   }
   .music-library {
     grid-column: 2;

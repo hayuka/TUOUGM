@@ -3,6 +3,15 @@
   const header = document.querySelector('.site-header');
   const nav = document.querySelector('.site-nav');
   const toggle = document.querySelector('.menu-toggle');
+  const player = document.querySelector('.music-player');
+  const playToggle = player.querySelector('.play-toggle');
+  const playIcon = playToggle.querySelector('.transport-icon');
+  playToggle.addEventListener('click', () => {
+    const playing = player.dataset.playerState !== 'playing';
+    player.dataset.playerState = playing ? 'playing' : 'paused';
+    playIcon.textContent = playing ? 'Ⅱ' : '▶';
+    playToggle.setAttribute('aria-label', playing ? '一時停止' : '再生');
+  });
   const title = document.querySelector('.track-title');
   const titleText = title.querySelector('.track-title-text');
   function measureTitle() {
