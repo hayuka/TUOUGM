@@ -144,6 +144,43 @@
     options.append(label);
   });
   renderTracks();
+  const librarySummary = library.querySelector(':scope > summary');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let libraryTimer = 0;
+  let libraryChange = 0;
+  library.classList.add('has-height-animation');
+
+  function openLibrary() {
+    window.clearTimeout(libraryTimer);
+    const change = ++libraryChange;
+    library.open = true;
+    if (reducedMotion.matches) {
+      library.classList.add('is-expanded');
+      return;
+    }
+    // Commit the zero-height panel before starting the expansion.
+    library.offsetHeight;
+    window.requestAnimationFrame(() => {
+      if (change === libraryChange) library.classList.add('is-expanded');
+    });
+  }
+
+  function closeLibrary() {
+    ++libraryChange;
+    window.clearTimeout(libraryTimer);
+    library.classList.remove('is-expanded');
+    if (reducedMotion.matches) {
+      library.open = false;
+    } else {
+      libraryTimer = window.setTimeout(() => { library.open = false; }, 250);
+    }
+  }
+
+  librarySummary.addEventListener('click', event => {
+    event.preventDefault();
+    if (library.open && library.classList.contains('is-expanded')) closeLibrary();
+    else openLibrary();
+  });
   library.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !library.open) return;
     event.preventDefault();
@@ -151,8 +188,8 @@
       selector.open = false;
       selector.querySelector('summary').focus();
     } else {
-      library.open = false;
-      library.querySelector('summary').focus();
+      closeLibrary();
+      librarySummary.focus();
     }
   });
   const title = document.querySelector('.track-title');
