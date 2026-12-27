@@ -497,10 +497,14 @@ body {
 .track-title-text {
   display: block;
   width: max-content;
-  max-width: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .music-player[data-player-state=playing] .track-title.is-overflowing .track-title-text {
+  max-width: none;
+  overflow: visible;
   animation: track-scroll 8s ease-in-out 1s infinite alternate;
 }
 
@@ -821,7 +825,7 @@ body {
   .music-player {
     --player-height: 78px;
     height: 78px;
-    grid-template-columns: 24px minmax(0, 1fr) 44px;
+    grid-template-columns: 40px minmax(0, 1fr) 44px;
     grid-template-rows: 0px 44px 24px;
     gap: 0 0.5rem;
     padding: 0.25rem 8px;
@@ -838,14 +842,13 @@ body {
   .record-icon {
     grid-column: 1;
     grid-row: 2/4;
-    width: 24px;
-    height: 24px;
-    font-size: 15px;
+    width: 40px;
+    height: 40px;
   }
   .track-title {
     grid-column: 2/4;
     grid-row: 3;
-    font-size: 11px;
+    font-size: 12px;
   }
   .transport {
     grid-column: 1/-1;
@@ -861,8 +864,8 @@ body {
     pointer-events: auto;
   }
   .transport .repeat-control {
-    min-width: 36px;
-    width: 36px;
+    min-width: 38px;
+    width: 38px;
     justify-self: start;
   }
   .transport .play-toggle .transport-icon {
@@ -899,7 +902,7 @@ body {
     display: none;
   }
   .music-library > summary {
-    min-width: 44px;
+    min-width: 40px;
     min-height: 44px;
     justify-content: center;
   }
