@@ -144,10 +144,6 @@
     options.append(label);
   });
   renderTracks();
-  library.querySelector('.library-close').addEventListener('click', () => {
-    library.open = false;
-    library.querySelector('summary').focus();
-  });
   library.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !library.open) return;
     event.preventDefault();

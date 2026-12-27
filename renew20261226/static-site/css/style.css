@@ -456,6 +456,7 @@ body {
 
 .music-player {
   --player-height: 76px;
+  --library-height: min(480px, 60dvh);
   --library-border: #3476a1;
   --library-surface: #101e2a;
   --library-active: #092032;
@@ -572,6 +573,10 @@ body {
   grid-column: 5;
 }
 
+.repeat-control .transport-icon {
+  transform: translateY(-4px);
+}
+
 .transport button:hover {
   color: var(--text-muted);
 }
@@ -584,6 +589,8 @@ body {
 }
 
 .music-library > summary {
+  min-width: 44px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -614,6 +621,14 @@ body {
   transform: rotate(180deg);
 }
 
+.music-library[open] > summary {
+  position: fixed;
+  z-index: 2;
+  right: 5%;
+  bottom: calc(var(--player-height) + var(--library-height) - 44px);
+  min-height: 44px;
+}
+
 .music-library > summary::-webkit-details-marker {
   display: none;
 }
@@ -630,15 +645,15 @@ body {
 
 .library-panel {
   position: fixed;
-  bottom: calc(var(--player-height) + 8px);
-  left: 20px;
-  right: 20px;
-  max-height: calc(100dvh - var(--player-height) - 28px);
+  bottom: var(--player-height);
+  left: 0;
+  right: 0;
+  height: var(--library-height);
   overflow: auto;
-  background: rgba(0, 0, 0, 0.8);
-  border: 1px solid var(--library-border);
-  border-radius: 4px;
-  padding: 20px;
+  overscroll-behavior: contain;
+  background: var(--surface-bg);
+  border-top: 1px solid var(--library-border);
+  padding: 44px 5% 20px;
   font-weight: 400;
   font-size: 14px;
 }
@@ -653,16 +668,6 @@ body {
 .library-heading h2 {
   font-size: 18px;
   font-weight: 900;
-}
-
-.library-close {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 32px;
-  border: 0;
-  background: transparent;
-  color: var(--text);
 }
 
 .wake-setting {
@@ -816,24 +821,25 @@ body {
 
 @media (max-width: 47.99rem) {
   body {
-    padding-bottom: 78px;
+    padding-bottom: 70px;
     transition: padding-bottom 240ms;
   }
   body:has(.music-player[data-player-state=playing]) {
-    padding-bottom: 96px;
+    padding-bottom: 88px;
   }
   .music-player {
-    --player-height: 78px;
-    height: 78px;
+    --player-height: 70px;
+    --library-height: min(calc(100svh - 240px), calc(100dvh - 70px - 12px));
+    height: 70px;
     grid-template-columns: 40px minmax(0, 1fr) 44px;
     grid-template-rows: 0px 44px 24px;
     gap: 0 0.5rem;
-    padding: 0.25rem 8px;
+    padding: 2px 8px;
     transition: height 240ms, grid-template-rows 240ms;
   }
   .music-player[data-player-state=playing] {
-    --player-height: 96px;
-    height: 96px;
+    --player-height: 88px;
+    height: 88px;
     grid-template-rows: 18px 44px 24px;
   }
   .player-track, .player-controls {
@@ -854,8 +860,8 @@ body {
     grid-column: 1/-1;
     grid-row: 2;
     width: 100%;
-    grid-template-columns: minmax(24px, 1fr) repeat(3, 44px) minmax(36px, 1fr);
-    gap: 2px;
+    grid-template-columns: minmax(24px, 1fr) repeat(3, 44px) minmax(44px, 1fr);
+    gap: 0;
     pointer-events: none;
   }
   .transport button {
@@ -864,8 +870,8 @@ body {
     pointer-events: auto;
   }
   .transport .repeat-control {
-    min-width: 38px;
-    width: 38px;
+    min-width: 44px;
+    width: 44px;
     justify-self: start;
   }
   .transport .play-toggle .transport-icon {
@@ -880,19 +886,14 @@ body {
     grid-row: 2;
     font-size: 10px;
   }
+  .music-player[data-player-state=playing] {
+    --library-height: min(calc(100svh - 240px), calc(100dvh - 88px - 12px));
+  }
   .library-panel {
-    left: 5px;
-    right: 5px;
-    height: calc(100svh - 240px);
-    max-height: calc(100dvh - var(--player-height) - 18px);
-    padding: 10px;
+    padding: 44px 10px 10px;
   }
   .library-heading, .wake-setting {
     margin-bottom: 10px;
-  }
-  .library-close {
-    width: 44px;
-    height: 44px;
   }
   .library-content {
     grid-template-columns: minmax(0, 1fr);
@@ -902,9 +903,12 @@ body {
     display: none;
   }
   .music-library > summary {
-    min-width: 40px;
+    min-width: 44px;
     min-height: 44px;
     justify-content: center;
+  }
+  .music-library[open] > summary {
+    right: 8px;
   }
   .library-label {
     display: none;
@@ -931,6 +935,12 @@ body {
     opacity: 1;
     visibility: visible;
     transition-delay: 0s;
+  }
+}
+@media (max-width: 21.25rem) {
+  .transport {
+    width: calc(100% - 8px);
+    margin-left: -4px;
   }
 }
 @keyframes track-scroll {
