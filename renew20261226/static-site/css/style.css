@@ -380,6 +380,23 @@ h1, h2, h3 {
     transform: translateY(0);
     transition: opacity 240ms ease, transform 240ms ease;
   }
+  .site-header.is-scrolled {
+    background: linear-gradient(var(--page-bg), transparent);
+  }
+  .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--surface-bg);
+    opacity: 0;
+    transition: opacity 240ms ease;
+    pointer-events: none;
+  }
+  .site-header.is-scrolled::before {
+    opacity: 1;
+    transition: none;
+  }
   .site-header.is-hidden {
     opacity: 0;
     transform: translateY(-12px);
@@ -393,7 +410,7 @@ h1, h2, h3 {
   }
 }
 @media (min-width: 50rem) and (prefers-reduced-motion: reduce) {
-  .site-header {
+  .site-header, .site-header::before {
     transition: none;
   }
 }

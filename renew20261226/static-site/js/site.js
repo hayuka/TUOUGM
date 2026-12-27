@@ -234,17 +234,26 @@
   desktop.addEventListener('change', () => {
     closeMenu();
     header.classList.remove('is-hidden');
+    lastY = window.scrollY;
   });
 
   function update() {
     const y = Math.max(0, window.scrollY);
-    header.classList.toggle('is-scrolled', y > 80);
-    if (desktop.matches && Math.abs(y - lastY) > 3) {
-      header.classList.toggle('is-hidden', y > 100 && y > lastY);
+    if (desktop.matches) {
+      if (Math.abs(y - lastY) > 3) {
+        const scrollingDown = y > lastY;
+        // Keep the current background while hiding. Apply it before showing.
+        if (!scrollingDown || y <= 80) header.classList.toggle('is-scrolled', y > 80);
+        header.classList.toggle('is-hidden', y > 100 && scrollingDown);
+        lastY = y;
+      }
+    } else {
+      header.classList.toggle('is-scrolled', y > 80);
       lastY = y;
     }
     pending = false;
   }
+  header.classList.toggle('is-scrolled', lastY > 80);
   window.addEventListener('scroll', () => {
     if (!pending) {
       pending = true;
