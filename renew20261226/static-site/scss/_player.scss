@@ -26,25 +26,26 @@ body { padding-bottom: $player-height; }
 .library-panel { position: absolute; bottom: calc(100% + 1rem); right: 0; width: min(75vw, 20rem); background: var(--surface-bg); border: 1px solid var(--border); padding: 1rem; font-weight: 400; }
 .library-panel p { margin: .5rem 0; }
 @media (max-width: 47.99rem) {
-  $idle-height: 98px;
-  $playing-height: 122px;
+  $idle-height: 78px;
+  $playing-height: 96px;
   body { padding-bottom: $idle-height; transition: padding-bottom 240ms; }
   body:has(.music-player[data-player-state="playing"]) { padding-bottom: $playing-height; }
-  .music-player { height: $idle-height; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 44px 44px 0px; gap: 0 .5rem; padding: .25rem 5%; transition: height 240ms, grid-template-rows 240ms; }
-  .music-player[data-player-state="playing"] { height: $playing-height; grid-template-rows: 44px 44px 24px; }
-  .player-controls { display: contents; }
-  .transport { --control-size: 44px; grid-column: 1 / -1; grid-row: 1; justify-self: center; }
-  .transport button { min-width: 44px; min-height: 44px; }
+  .music-player { height: $idle-height; grid-template-columns: 24px minmax(0, 1fr) 44px; grid-template-rows: 0px 44px 24px; gap: 0 .5rem; padding: .25rem 8px; transition: height 240ms, grid-template-rows 240ms; }
+  .music-player[data-player-state="playing"] { height: $playing-height; grid-template-rows: 18px 44px 24px; }
+  .player-track, .player-controls { display: contents; }
+  .record-icon { grid-column: 1; grid-row: 2 / 4; width: 24px; height: 24px; font-size: 15px; }
+  .track-title { grid-column: 2 / 4; grid-row: 3; font-size: 11px; }
+  .transport { grid-column: 1 / -1; grid-row: 2; width: 100%; grid-template-columns: minmax(24px, 1fr) repeat(3, 44px) minmax(36px, 1fr); gap: 2px; pointer-events: none; }
+  .transport button { min-width: 44px; min-height: 44px; pointer-events: auto; }
+  .transport .repeat-control { min-width: 36px; width: 36px; justify-self: start; }
   .transport .play-toggle .transport-icon { font-size: 1.4em; }
   .repeat-control .transport-icon { font-size: 2em; line-height: 1; }
-  .player-track { grid-column: 1; grid-row: 2; min-width: 0; font-size: 11px; }
-  .record-icon { flex: none; width: 24px; height: 24px; font-size: 15px; }
-  .music-library { grid-column: 2; grid-row: 2; font-size: 10px; }
+  .music-library { grid-column: 3; grid-row: 2; font-size: 10px; }
   .music-library summary { min-width: 44px; min-height: 44px; justify-content: center; }
   .library-label { display: none; }
   .library-chevron { width: 24px; height: 20px; }
   .library-chevron::before { width: 13px; height: 13px; border-width: 3px; }
-  .seek { grid-column: 1 / -1; grid-row: 3; min-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity 240ms, visibility 0s linear 240ms; }
+  .seek { grid-column: 1 / -1; grid-row: 1; min-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity 240ms, visibility 0s linear 240ms; }
   .music-player[data-player-state="playing"] .seek { opacity: 1; visibility: visible; transition-delay: 0s; }
 }
 
