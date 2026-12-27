@@ -5,8 +5,6 @@
 .site-nav { display: flex; align-items: center; gap: clamp(1rem, 2vw, 2.75rem); font-size: clamp(12px, 1vw, 18px); font-weight: 700; }
 .language-links { display: flex; gap: .5rem; }
 .language-links [aria-current] { color: var(--text); border-bottom: 2px solid var(--nav-active); }
-.site-header.is-hidden { transform: translateY(-110%); }
-.site-header:focus-within { transform: none; }
 .menu-toggle { display: none; }
 @media (width < 50rem) {
   .site-header, .site-header.is-hidden { position: absolute; transform: none; }
@@ -27,7 +25,13 @@
   html:not(.js) .menu-toggle { display: none; }
 }
 @media (min-width: 50rem) {
+  .site-header { opacity: 1; transform: translateY(0); transition: opacity 240ms ease, transform 240ms ease; }
+  .site-header.is-hidden { opacity: 0; transform: translateY(-12px); }
+  .site-header.is-hidden:focus-within { opacity: 1; transform: translateY(0); }
   .site-logo { width: clamp(150px, 12.5vw, 240px); }
+}
+@media (min-width: 50rem) and (prefers-reduced-motion: reduce) {
+  .site-header { transition: none; }
 }
 @media (width < 50rem) {
   .site-logo { width: 150px; }
