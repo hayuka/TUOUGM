@@ -27,7 +27,7 @@ body { padding-bottom: $player-height; }
 .music-library > summary::-webkit-details-marker { display: none; }
 .record-icon { border: 0; }
 .player-artwork { width: 100%; height: 100%; object-fit: cover; }
-.library-panel { position: fixed; bottom: var(--player-height); left: 0; right: 0; height: var(--library-height); overflow: auto; overscroll-behavior: contain; background: var(--surface-bg); border-top: 1px solid var(--library-border); padding: 44px 5% 20px; font-weight: 400; font-size: 14px; }
+.library-panel { position: fixed; bottom: var(--player-height); left: 0; right: 0; height: var(--library-height); overflow: auto; overscroll-behavior: contain; background: var(--surface-bg); border: 1px solid var(--library-border); padding: 44px 5% 20px; font-weight: 400; font-size: 14px; }
 .library-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
 .library-heading h2 { font-size: 18px; font-weight: 900; }
 .wake-setting { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 13px; cursor: pointer; }
@@ -57,11 +57,11 @@ body { padding-bottom: $player-height; }
   $playing-height: 88px;
   body { padding-bottom: $idle-height; transition: padding-bottom 240ms; }
   body:has(.music-player[data-player-state="playing"]) { padding-bottom: $playing-height; }
-  .music-player { --player-height: #{$idle-height}; --library-height: min(calc(100svh - 240px), calc(100dvh - #{$idle-height} - 12px)); height: $idle-height; grid-template-columns: 40px minmax(0, 1fr) 44px; grid-template-rows: 0px 44px 24px; gap: 0 .5rem; padding: 2px 8px; transition: height 240ms, grid-template-rows 240ms; }
-  .music-player[data-player-state="playing"] { --player-height: #{$playing-height}; height: $playing-height; grid-template-rows: 18px 44px 24px; }
+  .music-player { --player-height: #{$idle-height}; --library-height: min(calc(100svh - 240px), calc(100dvh - #{$idle-height} - 12px)); height: $idle-height; grid-template-columns: 40px minmax(0, 1fr) 44px; grid-template-rows: 0px 44px 18px; gap: 0 .5rem; padding: 2px 8px; transition: height 240ms, grid-template-rows 240ms; }
+  .music-player[data-player-state="playing"] { --player-height: #{$playing-height}; height: $playing-height; grid-template-rows: 18px 44px 18px; }
   .player-track, .player-controls { display: contents; }
-  .record-icon { grid-column: 1; grid-row: 2 / 4; width: 40px; height: 40px; }
-  .track-title { grid-column: 2 / 4; grid-row: 3; font-size: 12px; }
+  .record-icon { grid-column: 1; grid-row: 2 / 4; align-self: end; width: 40px; height: 40px; }
+  .track-title { grid-column: 2 / 4; grid-row: 3; align-self: stretch; font-size: 12px; }
   .transport { grid-column: 1 / -1; grid-row: 2; width: 100%; grid-template-columns: minmax(24px, 1fr) repeat(3, 44px) minmax(44px, 1fr); gap: 0; pointer-events: none; }
   .transport button { min-width: 44px; min-height: 44px; pointer-events: auto; }
   .transport .repeat-control { min-width: 44px; width: 44px; justify-self: start; }
