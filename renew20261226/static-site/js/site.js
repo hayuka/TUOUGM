@@ -3,6 +3,18 @@
   const header = document.querySelector('.site-header');
   const nav = document.querySelector('.site-nav');
   const toggle = document.querySelector('.menu-toggle');
+  const title = document.querySelector('.track-title');
+  const titleText = title.querySelector('.track-title-text');
+  function measureTitle() {
+    title.classList.toggle('is-overflowing', titleText.scrollWidth > title.clientWidth + 1);
+  }
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(measureTitle);
+    observer.observe(title);
+    observer.observe(titleText);
+  }
+  window.addEventListener('resize', measureTitle);
+  measureTitle();
   const desktop = window.matchMedia('(min-width: 64rem)');
   let lastY = window.scrollY;
   let pending = false;

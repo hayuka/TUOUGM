@@ -603,60 +603,33 @@ body {
 }
 
 @media (max-width: 47.99rem) {
+  body {
+    padding-bottom: 98px;
+    transition: padding-bottom 240ms;
+  }
+  body:has(.music-player[data-player-state=playing]) {
+    padding-bottom: 122px;
+  }
   .music-player {
-    grid-template-columns: 1fr auto;
-    grid-template-rows: 1fr 1fr;
+    height: 98px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 44px 44px 0px;
     gap: 0 0.5rem;
     padding: 0.25rem 5%;
+    transition: height 240ms, grid-template-rows 240ms;
   }
-  .player-track {
-    font-size: 11px;
-  }
-  .record-icon {
-    width: 28px;
-    height: 28px;
-    font-size: 17px;
-  }
-  .player-controls {
-    grid-column: 1/-1;
-    grid-row: 2;
-    display: flex;
-    flex-direction: row-reverse;
-  }
-  .seek {
-    flex: 1;
-  }
-  .music-library {
-    grid-column: 2;
-    grid-row: 1;
-    font-size: 10px;
-  }
-}
-@media (max-width: 47.99rem) {
-  body {
-    padding-bottom: 112px;
-  }
-  .music-player {
-    height: 112px;
-  }
-  .music-player {
-    grid-template-rows: 44px 44px 16px;
+  .music-player[data-player-state=playing] {
+    height: 122px;
+    grid-template-rows: 44px 44px 24px;
   }
   .player-controls {
     display: contents;
   }
   .transport {
-    grid-column: 1/-1;
-    grid-row: 2;
-    justify-self: center;
-  }
-  .seek {
-    grid-column: 1/-1;
-    grid-row: 3;
-    width: 100%;
-  }
-  .transport {
     --control-size: 44px;
+    grid-column: 1/-1;
+    grid-row: 1;
+    justify-self: center;
   }
   .transport button {
     min-width: 44px;
@@ -668,6 +641,38 @@ body {
   .repeat-control .transport-icon {
     font-size: 2em;
     line-height: 1;
+  }
+  .player-track {
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+    font-size: 11px;
+  }
+  .record-icon {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    font-size: 15px;
+  }
+  .track-title {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    container-type: inline-size;
+    flex: 1;
+  }
+  .track-title-text {
+    display: block;
+    width: max-content;
+    max-width: none;
+  }
+  .music-player[data-player-state=playing] .track-title.is-overflowing .track-title-text {
+    animation: track-scroll 8s ease-in-out 1s infinite alternate;
+  }
+  .music-library {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 10px;
   }
   .music-library summary {
     min-width: 44px;
@@ -685,6 +690,28 @@ body {
     width: 13px;
     height: 13px;
     border-width: 3px;
+  }
+  .seek {
+    grid-column: 1/-1;
+    grid-row: 3;
+    min-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 240ms, visibility 0s linear 240ms;
+  }
+  .music-player[data-player-state=playing] .seek {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+@keyframes track-scroll {
+  0%, 15% {
+    transform: translateX(0);
+  }
+  85%, 100% {
+    transform: translateX(calc(100cqw - 100%));
   }
 }
 @supports selector(details::details-content) {
@@ -706,6 +733,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .music-library::details-content, .library-panel, .library-chevron, .js .site-nav {
     transition: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track-title-text {
+    animation: none !important;
   }
 }
 .hero {
