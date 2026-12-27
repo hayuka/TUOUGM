@@ -8,9 +8,156 @@
   const playIcon = playToggle.querySelector('.transport-icon');
   playToggle.addEventListener('click', () => {
     const playing = player.dataset.playerState !== 'playing';
+    setPlayerState(playing);
+  });
+  // Public catalog labels and local artwork for the visual preview only.
+  const albums = [
+  {
+    "title": "It’s In Your Hands",
+    "art": "assets/images/single-hands.webp",
+    "tracks": [
+      "It’s In Your Hands",
+      "Cut The Wrong Part",
+      "It’s In Your Hands — Jazz-Funk Version"
+    ]
+  },
+  {
+    "title": "STACKISM",
+    "art": "assets/images/stackism.webp",
+    "tracks": [
+      "Stackism",
+      "BUILD NOTHING! MAKE EVERYTHING!",
+      "家族の恨み買っても買う",
+      "RX-78",
+      "ガンプラ作りは来世で本気だす",
+      "Something Else"
+    ]
+  },
+  {
+    "title": "Until Official Bandai Notices Us",
+    "art": "assets/images/single-bandai.webp",
+    "tracks": [
+      "Until official Bandai notices us",
+      "Forgot The Glue"
+    ]
+  },
+  {
+    "title": "THE ULTIMATE SIN OF UNBUILT GUNPLA MOUNTAIN",
+    "art": "assets/images/unbuilt-gunpla.webp",
+    "tracks": [
+      "IS THIS EVOLVED OR WRECKED？",
+      "いまどきのガンプラ情報量エグい",
+      "仕事する暇あっらガンプラ作れ",
+      "NO EXCUSE",
+      "8UN674",
+      "Ever since 1981",
+      "ニッパー片手に",
+      "色もついてるし、スナップフィットだから接着剤もパテも塗料もガンプラには必要ないってよ",
+      "ガンプラ系YouTuberの憂鬱",
+      "THE ULTIMATE SIN OF UNBUILT GUNPLA MOUNTAIN",
+      "PAYBACK",
+      "積みプラは罪？",
+      "魔改造中毒",
+      "Just picture a world ruled by Gunpla",
+      "Chase the Ideal Mobile Suit"
+    ]
+  },
+  {
+    "title": "BANNED",
+    "art": "assets/images/single-banned.webp",
+    "tracks": [
+      "BANNED"
+    ]
+  }
+];
+  const library = player.querySelector('.music-library');
+  const selector = library.querySelector('.album-selector');
+  const options = library.querySelector('.album-options');
+  const tracks = library.querySelector('.library-track-list');
+  const albumArt = library.querySelector('.album-artwork');
+  const albumTitle = library.querySelector('.album-title');
+  const playerArt = player.querySelector('.player-artwork');
+  const previewTitle = player.querySelector('.track-title-text');
+  let albumIndex = 0;
+  let trackIndex = 0;
+
+  function setPlayerState(playing) {
     player.dataset.playerState = playing ? 'playing' : 'paused';
     playIcon.textContent = playing ? 'Ⅱ' : '▶';
     playToggle.setAttribute('aria-label', playing ? '一時停止' : '再生');
+  }
+
+  function renderTracks() {
+    const album = albums[albumIndex];
+    tracks.replaceChildren();
+    album.tracks.forEach((name, index) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      const number = document.createElement('span');
+      button.type = 'button';
+      number.className = 'track-number';
+      number.textContent = String(index + 1).padStart(2, '0');
+      button.append(number, document.createTextNode(name));
+      if (index === trackIndex) {
+        item.classList.add('is-selected');
+        button.setAttribute('aria-current', 'true');
+      }
+      button.addEventListener('click', () => {
+        trackIndex = index;
+        previewTitle.textContent = name;
+        playerArt.src = album.art;
+        setPlayerState(true);
+        renderTracks();
+        tracks.querySelector('.is-selected button').focus();
+      });
+      item.append(button);
+      tracks.append(item);
+    });
+  }
+
+  function selectAlbum(index) {
+    albumIndex = index;
+    trackIndex = 0;
+    const album = albums[index];
+    albumArt.src = album.art;
+    albumTitle.textContent = album.title;
+    playerArt.src = album.art;
+    previewTitle.textContent = album.tracks[0];
+    selector.open = false;
+    renderTracks();
+    selector.querySelector('summary').focus();
+  }
+
+  albums.forEach((album, index) => {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    const image = document.createElement('img');
+    const name = document.createElement('span');
+    radio.type = 'radio';
+    radio.name = 'preview-album';
+    radio.checked = index === albumIndex;
+    image.src = album.art;
+    image.alt = '';
+    name.textContent = album.title;
+    radio.addEventListener('change', () => selectAlbum(index));
+    label.append(radio, image, name);
+    options.append(label);
+  });
+  renderTracks();
+  library.querySelector('.library-close').addEventListener('click', () => {
+    library.open = false;
+    library.querySelector('summary').focus();
+  });
+  library.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !library.open) return;
+    event.preventDefault();
+    if (selector.open) {
+      selector.open = false;
+      selector.querySelector('summary').focus();
+    } else {
+      library.open = false;
+      library.querySelector('summary').focus();
+    }
   });
   const title = document.querySelector('.track-title');
   const titleText = title.querySelector('.track-title-text');

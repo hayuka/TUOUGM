@@ -38,7 +38,7 @@
     </section>
 
     <aside class="music-player" data-player-state="idle" aria-label="音楽プレイヤーの表示例">
-      <div class="player-track"><span class="record-icon" aria-hidden="true">◎</span><span class="track-title"><span class="track-title-text">No track selected</span></span></div>
+      <div class="player-track"><span class="record-icon" aria-hidden="true"><img class="player-artwork" src="assets/images/single-hands.webp" alt=""></span><span class="track-title"><span class="track-title-text">It’s In Your Hands</span></span></div>
       <div class="player-controls">
         <div class="seek"><span>0:00</span><span class="seek-line"></span><span>0:00</span></div>
         <div class="transport" aria-label="再生操作の表示例">
@@ -47,7 +47,26 @@
       </div>
       <details class="music-library">
         <summary aria-label="Music Library"><span class="library-label">MUSIC LIBRARY</span><span class="library-chevron" aria-hidden="true"></span></summary>
-        <div class="library-panel"><strong>MUSIC LIBRARY</strong><p>静的プレビューでは再生機能は利用できません。</p><a href="https://tuougm.zakubaka.com/music/">公式サイトの MUSIC を開く →</a></div>
+        <div class="library-panel">
+          <div class="library-heading">
+            <h2>MUSIC LIBRARY</h2>
+            <button class="library-close" type="button" aria-label="Music Library を閉じる"><span class="library-chevron" aria-hidden="true"></span></button>
+          </div>
+          <label class="wake-setting"><input type="checkbox"> Keep screen awake</label>
+          <div class="library-content">
+            <div class="library-albums">
+              <div class="album-info"><img class="album-artwork" src="assets/images/single-hands.webp" alt=""><span class="album-title">It’s In Your Hands</span></div>
+              <details class="album-selector">
+                <summary>Select album</summary>
+                <div class="album-options" role="radiogroup" aria-label="Select album"></div>
+              </details>
+            </div>
+            <div class="library-tracks">
+              <ol class="library-track-list"></ol>
+              <div class="library-lyrics">Lyrics are available in the official player.</div>
+            </div>
+          </div>
+        </div>
       </details>
     </aside>
 
