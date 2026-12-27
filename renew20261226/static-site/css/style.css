@@ -471,7 +471,7 @@ body {
   z-index: 4;
 }
 
-.player-track, .transport, .seek {
+.player-track, .seek {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -504,7 +504,16 @@ body {
   background: var(--border);
 }
 
+.transport {
+  --control-size: 32px;
+  display: grid;
+  grid-template-columns: repeat(5, var(--control-size));
+  gap: 0.6rem;
+  align-items: center;
+}
+
 .transport button {
+  grid-row: 1;
   display: grid;
   place-items: center;
   min-width: 32px;
@@ -514,6 +523,22 @@ body {
   background: transparent;
   color: var(--text);
   opacity: 1;
+}
+
+.transport button:nth-child(1) {
+  grid-column: 2;
+}
+
+.transport button:nth-child(2) {
+  grid-column: 3;
+}
+
+.transport button:nth-child(3) {
+  grid-column: 4;
+}
+
+.transport .repeat-control {
+  grid-column: 5;
 }
 
 .transport button:hover {
@@ -542,23 +567,16 @@ body {
   transition: transform 240ms;
 }
 
-.library-chevron::before, .library-chevron::after {
+.library-chevron::before {
   content: "";
   position: absolute;
-  top: 4px;
-  width: 55%;
-  height: 2px;
-  background: currentColor;
-}
-
-.library-chevron::before {
-  left: 0;
-  transform: rotate(-45deg);
-}
-
-.library-chevron::after {
-  right: 0;
-  transform: rotate(45deg);
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: translate(-50%, -30%) rotate(-45deg);
 }
 
 .music-library[open] .library-chevron {
@@ -637,6 +655,9 @@ body {
     grid-row: 3;
     width: 100%;
   }
+  .transport {
+    --control-size: 44px;
+  }
   .transport button {
     min-width: 44px;
     min-height: 44px;
@@ -660,9 +681,10 @@ body {
     width: 24px;
     height: 20px;
   }
-  .library-chevron::before, .library-chevron::after {
-    top: 9px;
-    height: 3px;
+  .library-chevron::before {
+    width: 13px;
+    height: 13px;
+    border-width: 3px;
   }
 }
 @supports selector(details::details-content) {

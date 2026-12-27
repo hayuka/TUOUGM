@@ -1,19 +1,22 @@
 $player-height: 76px;
 body { padding-bottom: $player-height; }
 .music-player { position: fixed; bottom: 0; left: 0; right: 0; height: $player-height; background: var(--surface-bg); border-block: 1px solid var(--border); display: grid; grid-template-columns: 1fr minmax(220px, 2fr) 1fr; align-items: center; gap: 1rem; padding-inline: 5%; font-size: 12px; z-index: 4; }
-.player-track, .transport, .seek { display: flex; align-items: center; gap: .6rem; }
+.player-track, .seek { display: flex; align-items: center; gap: .6rem; }
 .record-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); font-size: 24px; }
 .player-controls { display: grid; justify-items: center; gap: .15rem; }
 .seek { width: 100%; color: var(--text-muted); font-size: 10px; }
 .seek-line { flex: 1; height: 2px; background: var(--border); }
-.transport button { display: grid; place-items: center; min-width: 32px; min-height: 32px; padding: .15rem .4rem; border: 0; background: transparent; color: var(--text); opacity: 1; }
+.transport { --control-size: 32px; display: grid; grid-template-columns: repeat(5, var(--control-size)); gap: .6rem; align-items: center; }
+.transport button { grid-row: 1; display: grid; place-items: center; min-width: 32px; min-height: 32px; padding: .15rem .4rem; border: 0; background: transparent; color: var(--text); opacity: 1; }
+.transport button:nth-child(1) { grid-column: 2; }
+.transport button:nth-child(2) { grid-column: 3; }
+.transport button:nth-child(3) { grid-column: 4; }
+.transport .repeat-control { grid-column: 5; }
 .transport button:hover { color: var(--text-muted); }
 .music-library { position: relative; justify-self: end; font-size: 11px; font-weight: 700; }
 .music-library summary { display: flex; align-items: center; gap: .5rem; list-style: none; }
 .library-chevron { position: relative; display: block; width: 12px; height: 10px; transition: transform 240ms; }
-.library-chevron::before, .library-chevron::after { content: ""; position: absolute; top: 4px; width: 55%; height: 2px; background: currentColor; }
-.library-chevron::before { left: 0; transform: rotate(-45deg); }
-.library-chevron::after { right: 0; transform: rotate(45deg); }
+.library-chevron::before { content: ""; position: absolute; top: 50%; left: 50%; width: 7px; height: 7px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: translate(-50%, -30%) rotate(-45deg); }
 .music-library[open] .library-chevron { transform: rotate(180deg); }
 .music-library summary::-webkit-details-marker { display: none; }
 .library-panel { position: absolute; bottom: calc(100% + 1rem); right: 0; width: min(75vw, 20rem); background: var(--surface-bg); border: 1px solid var(--border); padding: 1rem; font-weight: 400; }
@@ -34,13 +37,14 @@ body { padding-bottom: $player-height; }
   .player-controls { display: contents; }
   .transport { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
   .seek { grid-column: 1 / -1; grid-row: 3; width: 100%; }
+  .transport { --control-size: 44px; }
   .transport button { min-width: 44px; min-height: 44px; }
   .transport button[aria-label="再生"] .transport-icon { font-size: 1.4em; }
   .repeat-control .transport-icon { font-size: 2em; line-height: 1; }
   .music-library summary { min-width: 44px; min-height: 44px; justify-content: center; }
   .library-label { display: none; }
   .library-chevron { width: 24px; height: 20px; }
-  .library-chevron::before, .library-chevron::after { top: 9px; height: 3px; }
+  .library-chevron::before { width: 13px; height: 13px; border-width: 3px; }
 }
 
 @supports selector(details::details-content) {
