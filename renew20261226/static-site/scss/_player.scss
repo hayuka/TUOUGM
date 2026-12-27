@@ -84,7 +84,7 @@ body { padding-bottom: $player-height; }
 
 @media (max-width: 47.99rem) {
   body { padding-bottom: 84px; }
-  body:has(.music-player[data-player-state="playing"]) { padding-bottom: 102px; }
+  body:has(.music-player[data-player-state="playing"]) { padding-bottom: 120px; }
   .music-player { --library-height: min(calc(100svh - 240px), calc(100dvh - 110px)); }
   .compact-player { grid-template-columns: 64px minmax(0, 1fr) 44px; grid-template-rows: auto auto; gap: 0 8px; padding: 4px 3px; align-items: end; }
   .record-icon { grid-column: 1; grid-row: 2; align-self: end; width: 64px; height: 64px; }
@@ -108,7 +108,7 @@ body { padding-bottom: $player-height; }
   .library-content { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .library-albums::after { display: none; }
   .seek { grid-column: 1 / -1; grid-row: 1; height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: height 240ms, opacity 240ms, visibility 0s linear 240ms; }
-  .music-player[data-player-state="playing"] .seek { height: 18px; opacity: 1; visibility: visible; transition-delay: 0s; }
+  .music-player[data-player-state="playing"] .seek { height: 36px; opacity: 1; visibility: visible; transition-delay: 0s; }
 }
 
 @keyframes track-scroll {

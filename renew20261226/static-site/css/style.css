@@ -837,7 +837,7 @@ body {
     padding-bottom: 84px;
   }
   body:has(.music-player[data-player-state=playing]) {
-    padding-bottom: 102px;
+    padding-bottom: 120px;
   }
   .music-player {
     --library-height: min(calc(100svh - 240px), calc(100dvh - 110px));
@@ -948,7 +948,7 @@ body {
     transition: height 240ms, opacity 240ms, visibility 0s linear 240ms;
   }
   .music-player[data-player-state=playing] .seek {
-    height: 18px;
+    height: 36px;
     opacity: 1;
     visibility: visible;
     transition-delay: 0s;
