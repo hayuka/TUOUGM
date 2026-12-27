@@ -204,7 +204,7 @@
   }
   window.addEventListener('resize', measureTitle);
   measureTitle();
-  const desktop = window.matchMedia('(min-width: 64rem)');
+  const desktop = window.matchMedia('(min-width: 50rem)');
   let lastY = window.scrollY;
   let pending = false;
 

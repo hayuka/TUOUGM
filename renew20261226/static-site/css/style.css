@@ -294,7 +294,7 @@ h1, h2, h3 {
   display: none;
 }
 
-@media (max-width: 63.999rem) {
+@media (width < 50rem) {
   .site-header, .site-header.is-hidden {
     position: absolute;
     transform: none;
@@ -368,7 +368,7 @@ h1, h2, h3 {
   background: var(--surface-bg);
 }
 
-@media (max-width: 63.999rem) {
+@media (width < 50rem) {
   .site-header.is-scrolled {
     background: transparent;
   }
@@ -382,12 +382,12 @@ h1, h2, h3 {
     display: none;
   }
 }
-@media (min-width: 64rem) {
+@media (min-width: 50rem) {
   .site-logo {
     width: clamp(150px, 12.5vw, 240px);
   }
 }
-@media (max-width: 63.999rem) {
+@media (width < 50rem) {
   .site-logo {
     width: 150px;
   }
