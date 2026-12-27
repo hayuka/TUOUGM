@@ -624,8 +624,8 @@ body {
 .music-library[open] > summary {
   position: fixed;
   z-index: 2;
-  right: 5%;
-  bottom: calc(var(--player-height) + var(--library-height) - 44px);
+  right: calc(5% + 5px);
+  bottom: calc(var(--player-height) + var(--library-height) - 49px);
   min-height: 44px;
 }
 
@@ -645,10 +645,10 @@ body {
 
 .library-panel {
   position: fixed;
-  bottom: var(--player-height);
-  left: 0;
-  right: 0;
-  height: var(--library-height);
+  bottom: calc(var(--player-height) + 5px);
+  left: 5px;
+  right: 5px;
+  height: calc(var(--library-height) - 10px);
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--surface-bg);
@@ -832,15 +832,15 @@ body {
     --library-height: min(calc(100svh - 240px), calc(100dvh - 70px - 12px));
     height: 70px;
     grid-template-columns: 40px minmax(0, 1fr) 44px;
-    grid-template-rows: 0px 44px 18px;
+    grid-template-rows: 0px 44px 16px;
     gap: 0 0.5rem;
-    padding: 2px 8px;
+    padding: 4px 8px;
     transition: height 240ms, grid-template-rows 240ms;
   }
   .music-player[data-player-state=playing] {
     --player-height: 88px;
     height: 88px;
-    grid-template-rows: 18px 44px 18px;
+    grid-template-rows: 18px 44px 16px;
   }
   .player-track, .player-controls {
     display: contents;
@@ -910,7 +910,7 @@ body {
     justify-content: center;
   }
   .music-library[open] > summary {
-    right: 8px;
+    right: 13px;
   }
   .library-label {
     display: none;
