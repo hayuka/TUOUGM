@@ -1459,8 +1459,9 @@ html:lang(en) .social-banner-en {
   width: 100%;
 }
 
-.history-art img + img {
-  margin-top: 1rem;
+.history-timeline {
+  width: 100%;
+  margin-block: 1.25rem;
 }
 
 .members .section-title {
