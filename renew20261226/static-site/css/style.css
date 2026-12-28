@@ -1468,7 +1468,7 @@ html:lang(en) .social-banner-en {
   margin-bottom: 0.5em;
 }
 
-.members-grid img {
+.members-grid > div:first-child > img {
   width: 100%;
   max-width: 680px;
   margin-bottom: 0.75em;
@@ -1498,7 +1498,8 @@ html:lang(en) .social-banner-en {
 
 .members-status-values {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 3em 0.85fr 1fr;
+  align-items: center;
   gap: 0.75rem;
   margin-top: 0.65rem;
 }
@@ -1513,9 +1514,32 @@ html:lang(en) .social-banner-en {
   font-size: clamp(1rem, 2vw, 1.65rem);
 }
 
-.members-status-values em {
-  color: var(--text);
+.members-status-values em, .member-links small, .members-actions > .button--members {
+  color: #e43a33;
   font-style: normal;
+}
+
+.members-actions > .button--members {
+  background: var(--surface-bg);
+  border-color: #b72425;
+}
+
+.members-status-icon {
+  display: grid;
+  place-content: center;
+  width: 3em;
+  height: 3.2em;
+  border: 1px solid #b72425;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.members-status-icon i {
+  display: block;
+  width: 1.3em;
+  height: 1.3em;
+  margin: -0.35em auto 0;
+  border: 1px solid #ccc;
+  transform: scaleY(0.55) rotate(45deg);
 }
 
 .member-links[hidden] {
@@ -1531,12 +1555,24 @@ html:lang(en) .social-banner-en {
 
 .member-links .button {
   min-width: 0;
+  justify-content: flex-start;
+  gap: 0.7em;
+}
+
+.member-icon {
+  flex: 0 0 auto;
+  width: 2.8em;
+  height: 2.8em;
+  object-fit: contain;
 }
 
 .member-links small, .channel-link small {
   display: block;
-  color: var(--text-muted);
   font-size: 0.75em;
+}
+
+.channel-link small {
+  color: var(--text-muted);
 }
 
 .information-list li {
@@ -1681,6 +1717,10 @@ html:lang(en) .social-banner-en {
   }
   .member-links {
     gap: 0.5rem;
+  }
+  .member-links .button {
+    padding-inline: 0.5rem;
+    gap: 0.4rem;
   }
   .information-list li {
     grid-template-columns: 1fr;
