@@ -291,6 +291,10 @@ h1, h2, h3 {
   display: none;
 }
 
+.no-script-menu {
+  display: none;
+}
+
 @media (width < 50rem) {
   .site-header, .site-header.is-hidden {
     position: absolute;
@@ -299,12 +303,12 @@ h1, h2, h3 {
   .header-inner {
     min-height: 64px;
   }
-  .site-nav {
+  .site-nav, .no-script-nav {
     display: flex;
     position: fixed;
     top: 0;
     right: 0;
-    width: 80%;
+    width: 100%;
     height: 100dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -325,16 +329,16 @@ h1, h2, h3 {
   .mobile-home {
     display: block;
   }
-  .site-nav > a, .language-links > * {
+  .site-nav > a, .no-script-nav > a, .language-links > * {
     padding: 0.4rem 0;
   }
-  .site-nav > * {
+  .site-nav > *, .no-script-nav > * {
     flex-shrink: 0;
   }
   .language-links {
     gap: 0.75rem;
   }
-  .site-nav.is-open {
+  .site-nav.is-open, .no-script-menu[open] .no-script-nav {
     visibility: visible;
     transform: translateX(0);
     pointer-events: auto;
@@ -361,6 +365,18 @@ h1, h2, h3 {
     border: 0;
     background: var(--page-bg);
     color: var(--text);
+  }
+  .no-script-menu {
+    display: block;
+  }
+  .no-script-menu > summary {
+    list-style: none;
+  }
+  .no-script-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+  html:has(.no-script-menu[open]) {
+    overflow: hidden;
   }
 }
 .menu-toggle span {
@@ -402,6 +418,18 @@ h1, h2, h3 {
   transform: translateY(-6px) rotate(-45deg);
 }
 
+.no-script-menu[open] > summary span {
+  background: transparent;
+}
+
+.no-script-menu[open] > summary span::before {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.no-script-menu[open] > summary span::after {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
 .site-header.is-scrolled {
   background: var(--surface-bg);
 }
@@ -410,7 +438,7 @@ h1, h2, h3 {
   .site-header.is-scrolled {
     background: transparent;
   }
-  html:not(.js) .menu-toggle {
+  html:not(.js) button.menu-toggle {
     display: none;
   }
 }
@@ -460,7 +488,7 @@ h1, h2, h3 {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after, .site-nav {
+  .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after, .site-nav, .no-script-nav {
     transition: none;
   }
 }

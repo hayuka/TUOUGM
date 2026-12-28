@@ -7,18 +7,23 @@
 .language-links { display: flex; align-items: center; gap: .5rem; color: var(--text); }
 .language-links [aria-current] { color: var(--nav-active); }
 .menu-toggle { display: none; }
+.no-script-menu { display: none; }
 @media (width < 50rem) {
   .site-header, .site-header.is-hidden { position: absolute; transform: none; }
   .header-inner { min-height: 64px; }
-  .site-nav { display: flex; position: fixed; top: 0; right: 0; width: 80%; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--page-bg); padding: 60px 20px; z-index: 7; flex-direction: column; align-items: stretch; justify-content: safe center; gap: 18px; font-size: 18px; font-weight: 900; visibility: hidden; transform: translateX(100%); pointer-events: none; transition: transform 300ms ease, visibility 0s linear 300ms; }
+  .site-nav, .no-script-nav { display: flex; position: fixed; top: 0; right: 0; width: 100%; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--page-bg); padding: 60px 20px; z-index: 7; flex-direction: column; align-items: stretch; justify-content: safe center; gap: 18px; font-size: 18px; font-weight: 900; visibility: hidden; transform: translateX(100%); pointer-events: none; transition: transform 300ms ease, visibility 0s linear 300ms; }
   .mobile-home { display: block; }
-  .site-nav > a, .language-links > * { padding: .4rem 0; }
-  .site-nav > * { flex-shrink: 0; }
+  .site-nav > a, .no-script-nav > a, .language-links > * { padding: .4rem 0; }
+  .site-nav > *, .no-script-nav > * { flex-shrink: 0; }
   .language-links { gap: .75rem; }
-  .site-nav.is-open { visibility: visible; transform: translateX(0); pointer-events: auto; transition-delay: 0s; }
+  .site-nav.is-open, .no-script-menu[open] .no-script-nav { visibility: visible; transform: translateX(0); pointer-events: auto; transition-delay: 0s; }
   body.menu-open { position: fixed; top: var(--menu-scroll-offset); width: 100%; overflow: hidden; }
   html:has(body.menu-open) { overflow: hidden; }
   .menu-toggle { position: fixed; z-index: 8; top: 10px; right: 10px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: var(--page-bg); color: var(--text); }
+  .no-script-menu { display: block; }
+  .no-script-menu > summary { list-style: none; }
+  .no-script-menu > summary::-webkit-details-marker { display: none; }
+  html:has(.no-script-menu[open]) { overflow: hidden; }
 }
 .menu-toggle span { font-size: 0; width: 20px; height: 2px; background: currentColor; position: relative; transition: background-color 150ms ease; }
 .menu-toggle span::before, .menu-toggle span::after { content: ""; position: absolute; left: 0; width: 100%; height: 2px; background: currentColor; transition: transform 200ms ease; }
@@ -27,11 +32,14 @@
 .menu-toggle[aria-expanded="true"] span { background: transparent; }
 .menu-toggle[aria-expanded="true"] span::before { transform: translateY(6px) rotate(45deg); }
 .menu-toggle[aria-expanded="true"] span::after { transform: translateY(-6px) rotate(-45deg); }
+.no-script-menu[open] > summary span { background: transparent; }
+.no-script-menu[open] > summary span::before { transform: translateY(6px) rotate(45deg); }
+.no-script-menu[open] > summary span::after { transform: translateY(-6px) rotate(-45deg); }
 
 .site-header.is-scrolled { background: var(--surface-bg); }
 @media (width < 50rem) {
   .site-header.is-scrolled { background: transparent; }
-  html:not(.js) .menu-toggle { display: none; }
+  html:not(.js) button.menu-toggle { display: none; }
 }
 @media (min-width: 50rem) {
   .site-header { opacity: 1; transform: translateY(0); transition: opacity 240ms ease, transform 240ms ease; }
@@ -50,5 +58,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after, .site-nav { transition: none; }
+  .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after, .site-nav, .no-script-nav { transition: none; }
 }
