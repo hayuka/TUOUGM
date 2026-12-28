@@ -155,7 +155,35 @@ html:lang(en) .social-banner-en { display: block; }
   .members-status-icon { grid-row: span 2; }
   .members-status-values > div + div { border-left: 0; padding-left: 0; }
   .information-list li { grid-template-columns: 1fr; gap: .25rem; }
-  .culture-art { grid-row: 1; aspect-ratio: 1438 / 3060; }
+  .goods-culture {
+    position: relative;
+    isolation: isolate;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(to bottom, var(--page-bg), transparent 22%, transparent 78%, var(--page-bg));
+      pointer-events: none;
+    }
+  }
+  .goods-culture .section-title, .goods-culture .section-note, .goods-copy {
+    position: relative;
+    z-index: 2;
+    text-shadow: 0 1px 4px #111;
+  }
+  .culture-art {
+    position: static;
+    grid-row: 1;
+    aspect-ratio: 1438 / 3060;
+    &::after { content: none; }
+    img {
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      max-width: 100%;
+    }
+  }
   .help-list, .video-grid { grid-template-columns: 1fr; gap: 2rem; }
 }
 @media (min-width: 48.01rem) {

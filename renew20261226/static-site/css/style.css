@@ -1761,9 +1761,36 @@ html:lang(en) .social-banner-en {
     grid-template-columns: 1fr;
     gap: 0.25rem;
   }
+  .goods-culture {
+    position: relative;
+    isolation: isolate;
+  }
+  .goods-culture::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to bottom, var(--page-bg), transparent 22%, transparent 78%, var(--page-bg));
+    pointer-events: none;
+  }
+  .goods-culture .section-title, .goods-culture .section-note, .goods-copy {
+    position: relative;
+    z-index: 2;
+    text-shadow: 0 1px 4px #111;
+  }
   .culture-art {
+    position: static;
     grid-row: 1;
     aspect-ratio: 1438/3060;
+  }
+  .culture-art::after {
+    content: none;
+  }
+  .culture-art img {
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    max-width: 100%;
   }
   .help-list, .video-grid {
     grid-template-columns: 1fr;
