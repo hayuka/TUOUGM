@@ -24,6 +24,9 @@
   .no-script-menu > summary { list-style: none; }
   .no-script-menu > summary::-webkit-details-marker { display: none; }
   html:has(.no-script-menu[open]) { overflow: hidden; }
+  .site-header.is-scrolled { background: transparent; }
+  html:not(.js) button.menu-toggle { display: none; }
+  .site-logo { width: 150px; }
 }
 .menu-toggle span { font-size: 0; width: 20px; height: 2px; background: currentColor; position: relative; transition: background-color 150ms ease; }
 .menu-toggle span::before, .menu-toggle span::after { content: ""; position: absolute; left: 0; width: 100%; height: 2px; background: currentColor; transition: transform 200ms ease; }
@@ -36,11 +39,6 @@
 .no-script-menu[open] > summary span::before { transform: translateY(6px) rotate(45deg); }
 .no-script-menu[open] > summary span::after { transform: translateY(-6px) rotate(-45deg); }
 
-.site-header.is-scrolled { background: var(--surface-bg); }
-@media (width < 50rem) {
-  .site-header.is-scrolled { background: transparent; }
-  html:not(.js) button.menu-toggle { display: none; }
-}
 @media (min-width: 50rem) {
   .site-header { opacity: 1; transform: translateY(0); transition: opacity 240ms ease, transform 240ms ease; }
   .site-header.is-scrolled { background: linear-gradient(var(--page-bg), transparent); }
@@ -53,10 +51,6 @@
 @media (min-width: 50rem) and (prefers-reduced-motion: reduce) {
   .site-header, .site-header::before { transition: none; }
 }
-@media (width < 50rem) {
-  .site-logo { width: 150px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after, .site-nav, .no-script-nav { transition: none; }
 }

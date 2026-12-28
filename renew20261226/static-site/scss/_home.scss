@@ -41,7 +41,8 @@
 .social-banner-en, html:lang(en) .social-banner-ja { display: none; }
 html:lang(en) .social-banner-en { display: block; }
 .social-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.social-links a, .channel-link { display: flex; justify-content: space-between; align-items: center; gap: .75rem; border: 1px solid var(--border); padding: .75rem 1rem; font-size: .8em; font-weight: 700; }
+.social-links a, .channel-link { display: flex; justify-content: space-between; align-items: center; gap: .75rem; border: 1px solid var(--border); padding: .75rem 1rem; }
+.social-links a { font-size: .8em; font-weight: 700; }
 .latest-release { padding-top: 0; }
 .release-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6.5fr); }
 .release-cover { width: 100%; max-width: 600px; }
@@ -89,8 +90,7 @@ html:lang(en) .social-banner-en { display: block; }
 .member-links { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
 .member-links .button { min-width: 0; justify-content: flex-start; gap: .7em; flex-wrap: wrap; }
 .member-icon { flex: 0 0 auto; width: 5.6em; height: 5.6em; object-fit: contain; }
-.member-links small, .channel-link small { display: block; font-size: .75em; }
-.channel-link small { color: var(--text-muted); }
+.member-links small { display: block; font-size: .75em; }
 .information-list li { display: grid; grid-template-columns: 1fr 5fr; gap: 1rem; border-top: 1px solid var(--border); padding: 1em 0; }
 .information-list li a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .information-list li:last-child { border-bottom: 1px solid var(--border); }
@@ -132,7 +132,7 @@ html:lang(en) .social-banner-en { display: block; }
 .video-content { display: grid; gap: 1rem; min-width: 0; }
 .video-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem); }
 .channel-link { width: 100%; min-height: 80px; font-size: 1em; font-weight: 500; }
-.channel-link small { color: var(--text-meta); }
+.channel-link small { display: block; font-size: .75em; color: var(--text-meta); }
 @media (min-width: v.$mobile) and (max-width: v.$desktop) {
   .about-grid, .history-grid, .members-grid, .goods-grid { gap: 2rem; }
 }
@@ -154,11 +154,13 @@ html:lang(en) .social-banner-en { display: block; }
   .social-links { gap: .5rem; }
   .social-links a { padding-inline: .5rem; }
   .singles-list, .video-grid {
-    display: flex;
     width: 100vw;
     margin-left: calc(50% - 50vw);
     padding: 0 20vw 8px;
     gap: 4vw;
+  }
+  .video-grid {
+    display: flex;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;

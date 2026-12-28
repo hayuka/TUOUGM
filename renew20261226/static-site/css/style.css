@@ -382,6 +382,15 @@ h1, h2, h3 {
   html:has(.no-script-menu[open]) {
     overflow: hidden;
   }
+  .site-header.is-scrolled {
+    background: transparent;
+  }
+  html:not(.js) button.menu-toggle {
+    display: none;
+  }
+  .site-logo {
+    width: 150px;
+  }
 }
 .menu-toggle span {
   font-size: 0;
@@ -434,18 +443,6 @@ h1, h2, h3 {
   transform: translateY(-6px) rotate(-45deg);
 }
 
-.site-header.is-scrolled {
-  background: var(--surface-bg);
-}
-
-@media (width < 50rem) {
-  .site-header.is-scrolled {
-    background: transparent;
-  }
-  html:not(.js) button.menu-toggle {
-    display: none;
-  }
-}
 @media (min-width: 50rem) {
   .site-header {
     opacity: 1;
@@ -484,11 +481,6 @@ h1, h2, h3 {
 @media (min-width: 50rem) and (prefers-reduced-motion: reduce) {
   .site-header, .site-header::before {
     transition: none;
-  }
-}
-@media (width < 50rem) {
-  .site-logo {
-    width: 150px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1306,6 +1298,9 @@ html:lang(en) .social-banner-en {
   gap: 0.75rem;
   border: 1px solid var(--border);
   padding: 0.75rem 1rem;
+}
+
+.social-links a {
   font-size: 0.8em;
   font-weight: 700;
 }
@@ -1596,13 +1591,9 @@ html:lang(en) .social-banner-en {
   object-fit: contain;
 }
 
-.member-links small, .channel-link small {
+.member-links small {
   display: block;
   font-size: 0.75em;
-}
-
-.channel-link small {
-  color: var(--text-muted);
 }
 
 .information-list li {
@@ -1725,6 +1716,8 @@ html:lang(en) .social-banner-en {
 }
 
 .channel-link small {
+  display: block;
+  font-size: 0.75em;
   color: var(--text-meta);
 }
 
@@ -1777,11 +1770,13 @@ html:lang(en) .social-banner-en {
     padding-inline: 0.5rem;
   }
   .singles-list, .video-grid {
-    display: flex;
     width: 100vw;
     margin-left: calc(50% - 50vw);
     padding: 0 20vw 8px;
     gap: 4vw;
+  }
+  .video-grid {
+    display: flex;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
