@@ -1411,11 +1411,28 @@ html:lang(en) .social-banner-en {
   opacity: 0.65;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 65%, transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 65%, transparent);
-  transform: translateY(var(--editorial-shift, 0px)) scale(1.04);
 }
 
+.editorial.has-parallax::before {
+  bottom: auto;
+  height: calc(100svh + var(--editorial-overscan) * 2);
+  opacity: calc(0.65 * var(--editorial-fade, 0));
+  -webkit-mask-image: none;
+  mask-image: none;
+  transform: translate3d(0, var(--editorial-offset, 0px), 0);
+}
+
+.editorial.has-parallax {
+  --editorial-overscan: 80px;
+}
+
+@media (max-width: 48rem) {
+  .editorial.has-parallax {
+    --editorial-overscan: 32px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .editorial::before {
+  .editorial.has-parallax::before {
     transform: none;
   }
 }

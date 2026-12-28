@@ -314,13 +314,22 @@
     function updateEditorial() {
       editorialFrame = 0;
       if (reducedMotion.matches) {
-        editorial.style.removeProperty('--editorial-shift');
+        editorial.classList.remove('has-parallax');
+        editorial.style.removeProperty('--editorial-offset');
+        editorial.style.removeProperty('--editorial-fade');
         return;
       }
+      editorial.classList.add('has-parallax');
       const bounds = editorial.getBoundingClientRect();
-      const progress = Math.max(0, Math.min(1, (window.innerHeight - bounds.top) / (window.innerHeight + bounds.height)));
-      const distance = window.matchMedia('(max-width: 48rem)').matches ? 16 : 48;
-      editorial.style.setProperty('--editorial-shift', `${(progress - .5) * distance}px`);
+      const viewport = window.innerHeight;
+      const clamp = value => Math.max(0, Math.min(1, value));
+      const progress = clamp((viewport - bounds.top) / (viewport + bounds.height));
+      const pinned = Math.max(0, Math.min(-bounds.top, bounds.height - viewport));
+      const overscan = window.matchMedia('(max-width: 48rem)').matches ? 32 : 80;
+      const fade = clamp((viewport - bounds.top) / (viewport * .85)) * clamp(bounds.bottom / (viewport * .9));
+      // Keep the artwork in view while the sections scroll past it.
+      editorial.style.setProperty('--editorial-offset', `${pinned - overscan + progress * overscan}px`);
+      editorial.style.setProperty('--editorial-fade', String(fade));
     }
 
     function scheduleEditorial() {
