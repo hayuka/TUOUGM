@@ -1205,6 +1205,14 @@ body {
 .feature-grid {
   grid-template-columns: 1.35fr 1fr;
   align-items: center;
+  gap: 0;
+  border: 1px solid #595959;
+  background: linear-gradient(130deg, var(--surface-bg), var(--page-bg));
+  box-shadow: 0 0 0 5px #0b0b0b, 0 0 0 6px #333;
+}
+
+.feature-copy {
+  padding: clamp(24px, 4vw, 48px);
 }
 
 .feature-copy h2, .release-title {
@@ -1509,6 +1517,12 @@ body {
   .feature-grid, .release-grid, .about-grid, .history-grid, .members-grid, .goods-grid {
     grid-template-columns: 1fr;
     gap: 1.5rem;
+  }
+  .feature-grid {
+    gap: 0;
+  }
+  .feature-copy {
+    padding: 24px;
   }
   .social-cta {
     padding-top: 2rem;
