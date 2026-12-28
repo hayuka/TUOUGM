@@ -1395,12 +1395,30 @@ html:lang(en) .social-banner-en {
 }
 
 .editorial {
-  background-image: linear-gradient(to bottom, var(--page-bg), rgba(17, 17, 17, 0.65) 14%, rgba(17, 17, 17, 0.6) 80%, var(--page-bg)), var(--editorial-image);
-  background-position: center top;
-  background-size: cover;
-  background-repeat: no-repeat;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--page-bg);
 }
 
+.editorial::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--editorial-image) center/cover no-repeat;
+  opacity: 0.65;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 65%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 65%, transparent);
+  transform: translateY(var(--editorial-shift, 0px)) scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial::before {
+    transform: none;
+  }
+}
 .about-lettering {
   width: 100%;
 }
@@ -1596,9 +1614,6 @@ html:lang(en) .social-banner-en {
     flex-basis: 60vw;
     scroll-snap-align: center;
     scroll-snap-stop: always;
-  }
-  .editorial {
-    background-size: auto 100%;
   }
   .history-art {
     margin-top: 0.5rem;

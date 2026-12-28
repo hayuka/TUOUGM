@@ -60,7 +60,11 @@ html:lang(en) .social-banner-en { display: block; }
 .singles-list li::after { content: "▶"; position: absolute; right: .65rem; bottom: .65rem; display: grid; place-items: center; width: 32px; aspect-ratio: 1; border: 1px solid var(--text); border-radius: 50%; background: var(--surface-bg); color: var(--text); font-size: .7rem; }
 .singles-list li:first-child::before { content: "NEW"; position: absolute; z-index: 1; top: 10px; left: 10px; background: var(--accent); color: var(--text); padding: 5px 8px; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
 .release-copy .button:disabled { opacity: 1; }
-.editorial { background-image: linear-gradient(to bottom, var(--page-bg), rgba(17,17,17,.65) 14%, rgba(17,17,17,.6) 80%, var(--page-bg)), var(--editorial-image); background-position: center top; background-size: cover; background-repeat: no-repeat; }
+.editorial { position: relative; isolation: isolate; overflow: clip; background: var(--page-bg); }
+.editorial::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--editorial-image) center / cover no-repeat; opacity: .65; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 65%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 65%, transparent); transform: translateY(var(--editorial-shift, 0px)) scale(1.04); }
+@media (prefers-reduced-motion: reduce) {
+  .editorial::before { transform: none; }
+}
 .about-lettering { width: 100%; }
 .history-grid { grid-template-columns: 1fr 1.2fr; }
 .history .section-title { margin-bottom: .4em; }
@@ -108,7 +112,6 @@ html:lang(en) .social-banner-en { display: block; }
   .social-links a { padding-inline: .5rem; }
   .singles-list { width: 100vw; margin-left: calc(50% - 50vw); padding: 0 20vw 8px; gap: 4vw; }
   .singles-list li { flex-basis: 60vw; scroll-snap-align: center; scroll-snap-stop: always; }
-  .editorial { background-size: auto 100%; }
   .history-art { margin-top: .5rem; }
   .member-links { gap: .5rem; }
   .information-list li { grid-template-columns: 1fr; gap: .25rem; }

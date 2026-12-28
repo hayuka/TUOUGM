@@ -305,4 +305,31 @@
   }, { passive: true });
   window.addEventListener('resize', update);
   update();
+
+  const editorial = document.querySelector('.editorial');
+  if (editorial) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let editorialFrame = 0;
+
+    function updateEditorial() {
+      editorialFrame = 0;
+      if (reducedMotion.matches) {
+        editorial.style.removeProperty('--editorial-shift');
+        return;
+      }
+      const bounds = editorial.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1, (window.innerHeight - bounds.top) / (window.innerHeight + bounds.height)));
+      const distance = window.matchMedia('(max-width: 48rem)').matches ? 16 : 48;
+      editorial.style.setProperty('--editorial-shift', `${(progress - .5) * distance}px`);
+    }
+
+    function scheduleEditorial() {
+      if (!editorialFrame) editorialFrame = window.requestAnimationFrame(updateEditorial);
+    }
+
+    window.addEventListener('scroll', scheduleEditorial, { passive: true });
+    window.addEventListener('resize', scheduleEditorial);
+    reducedMotion.addEventListener('change', scheduleEditorial);
+    scheduleEditorial();
+  }
 })();
