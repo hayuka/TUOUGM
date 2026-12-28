@@ -1514,14 +1514,9 @@ html:lang(en) .social-banner-en {
   font-size: clamp(1rem, 2vw, 1.65rem);
 }
 
-.members-status-values em, .member-links small, .members-actions > .button--members {
+.members-status-values em, .member-links small {
   color: #e43a33;
   font-style: normal;
-}
-
-.members-actions > .button--members {
-  background: var(--surface-bg);
-  border-color: #b72425;
 }
 
 .members-status-icon {

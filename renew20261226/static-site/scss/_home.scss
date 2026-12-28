@@ -82,8 +82,7 @@ html:lang(en) .social-banner-en { display: block; }
 .members-status-values { display: grid; grid-template-columns: 4.5em .85fr 1fr; align-items: center; gap: .75rem; margin-top: .65rem; }
 .members-status-values > div + div { border-left: 1px solid var(--border); padding-left: .75rem; }
 .members-status-values strong { display: block; font-size: clamp(1rem, 2vw, 1.65rem); }
-.members-status-values em, .member-links small, .members-actions > .button--members { color: #e43a33; font-style: normal; }
-.members-actions > .button--members { background: var(--surface-bg); border-color: #b72425; }
+.members-status-values em, .member-links small { color: #e43a33; font-style: normal; }
 .members-status-icon { display: grid; place-content: center; width: 6em; height: 6.4em; border: 1px solid #b72425; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 .members-status-icon i { display: block; width: 2.6em; height: 2.6em; margin: -.7em auto 0; border: 1px solid #ccc; transform: scaleY(.55) rotate(45deg); }
 .member-links[hidden] { display: none; }
