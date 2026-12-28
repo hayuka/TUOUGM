@@ -1721,7 +1721,8 @@ html:lang(en) .social-banner-en {
   }
   .member-links .button {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    text-align: center;
     padding-inline: 0.5rem;
     gap: 0.4rem;
   }
