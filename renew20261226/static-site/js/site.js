@@ -207,30 +207,57 @@
   const desktop = window.matchMedia('(min-width: 50rem)');
   let lastY = window.scrollY;
   let pending = false;
+  let menuScrollY = null;
+
+  function openMenu() {
+    menuScrollY = window.scrollY;
+    document.body.style.setProperty('--menu-scroll-offset', `-${menuScrollY}px`);
+    document.body.classList.add('menu-open');
+    nav.classList.add('is-open');
+    nav.scrollTop = 0;
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-label', 'メニューを閉じる');
+    nav.querySelector('a').focus({ preventScroll: true });
+  }
 
   function closeMenu(restoreFocus = false) {
     nav.classList.remove('is-open');
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-label', 'メニューを開く');
-    if (restoreFocus) toggle.focus();
+    if (menuScrollY !== null) {
+      const y = menuScrollY;
+      menuScrollY = null;
+      document.body.classList.remove('menu-open');
+      document.body.style.removeProperty('--menu-scroll-offset');
+      window.scrollTo({ top: y, behavior: 'instant' });
+    }
+    if (restoreFocus) toggle.focus({ preventScroll: true });
   }
 
   toggle.addEventListener('click', () => {
     if (toggle.getAttribute('aria-expanded') === 'true') {
       closeMenu();
     } else {
-      nav.classList.add('is-open');
-      toggle.setAttribute('aria-expanded', 'true');
-      toggle.setAttribute('aria-label', 'メニューを閉じる');
-      nav.querySelector('a').focus();
+      openMenu();
     }
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') closeMenu(true);
+    if (toggle.getAttribute('aria-expanded') !== 'true') return;
+    if (event.key === 'Escape') closeMenu(true);
+    if (event.key === 'Tab') {
+      const items = [toggle, ...nav.querySelectorAll('a')];
+      const index = items.indexOf(document.activeElement);
+      event.preventDefault();
+      items[(index + (event.shiftKey ? -1 : 1) + items.length) % items.length].focus();
+    }
+  });
+  nav.addEventListener('click', event => {
+    if (event.target.closest('a') && toggle.getAttribute('aria-expanded') === 'true') closeMenu();
   });
   document.addEventListener('click', (event) => {
-    if (!nav.contains(event.target) && !toggle.contains(event.target)) closeMenu();
+    if (menuScrollY !== null && !nav.contains(event.target) && !toggle.contains(event.target)) closeMenu();
   });
+  window.addEventListener('pagehide', () => { if (menuScrollY !== null) closeMenu(); });
   desktop.addEventListener('change', () => {
     closeMenu();
     header.classList.remove('is-hidden');

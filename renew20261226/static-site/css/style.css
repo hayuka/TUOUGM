@@ -298,66 +298,104 @@ h1, h2, h3 {
   .site-nav {
     display: none;
     position: fixed;
-    top: 68px;
-    right: 5%;
-    width: min(90%, 22rem);
-    background: var(--surface-bg);
-    border: 1px solid var(--border);
-    padding: 1rem;
+    top: 64px;
+    right: 0;
+    width: 80%;
+    height: calc(100dvh - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 60px 20px;
     z-index: 7;
     flex-direction: column;
     align-items: stretch;
-    gap: 0;
-    font-size: 1rem;
+    justify-content: safe center;
+    gap: 18px;
+    font-size: 18px;
+    font-weight: 900;
   }
   .site-nav > a, .language-links > * {
-    padding: 0.65rem;
+    padding: 0.4rem 0;
+  }
+  .site-nav > * {
+    flex-shrink: 0;
   }
   .language-links {
-    gap: 0;
+    gap: 0.75rem;
   }
   .js .site-nav {
     display: flex;
     visibility: hidden;
-    opacity: 0;
-    transform: translateY(-6px);
+    transform: translateX(100%);
     pointer-events: none;
-    transition: opacity 240ms, transform 240ms, visibility 0s linear 240ms;
+    transition: transform 300ms ease, visibility 0s linear 300ms;
   }
   .js .site-nav.is-open {
     visibility: visible;
-    opacity: 1;
-    transform: none;
+    transform: translateX(0);
     pointer-events: auto;
     transition-delay: 0s;
+  }
+  body.menu-open {
+    position: fixed;
+    top: var(--menu-scroll-offset);
+    width: 100%;
+    overflow: hidden;
+  }
+  html:has(body.menu-open) {
+    overflow: hidden;
   }
   .menu-toggle {
     position: fixed;
     z-index: 8;
-    top: 12px;
+    top: 10px;
     right: 5%;
     width: 44px;
     height: 44px;
     display: grid;
     place-items: center;
-    border: 1px solid var(--border);
-    background: var(--surface-bg);
+    border: 0;
+    background: transparent;
     color: var(--text);
   }
 }
 .menu-toggle span {
   font-size: 0;
   width: 20px;
-  height: 14px;
-  border-block: 2px solid var(--text);
+  height: 2px;
+  background: currentColor;
   position: relative;
+  transition: background-color 150ms ease;
+}
+
+.menu-toggle span::before, .menu-toggle span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  transition: transform 200ms ease;
+}
+
+.menu-toggle span::before {
+  top: -6px;
 }
 
 .menu-toggle span::after {
-  content: "";
-  position: absolute;
-  inset: 4px 0 auto;
-  border-top: 2px solid var(--text);
+  top: 6px;
+}
+
+.menu-toggle[aria-expanded=true] span {
+  background: transparent;
+}
+
+.menu-toggle[aria-expanded=true] span::before {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded=true] span::after {
+  transform: translateY(-6px) rotate(-45deg);
 }
 
 .site-header.is-scrolled {
@@ -373,6 +411,7 @@ h1, h2, h3 {
     position: absolute;
     top: 64px;
     right: 0;
+    height: auto;
   }
   html:not(.js) .menu-toggle {
     display: none;
@@ -423,10 +462,11 @@ h1, h2, h3 {
     width: 150px;
   }
 }
-.menu-toggle[aria-expanded=true] {
-  border-color: var(--text);
+@media (prefers-reduced-motion: reduce) {
+  .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after, .js .site-nav {
+    transition: none;
+  }
 }
-
 .site-footer {
   border-top: 1px solid var(--border);
   padding-block: 3rem 1.5rem;
