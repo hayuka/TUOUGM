@@ -95,11 +95,34 @@ html:lang(en) .social-banner-en { display: block; }
 .information-list li a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .information-list li:last-child { border-bottom: 1px solid var(--border); }
 .information .align-end { margin-top: 1rem; }
+.goods-culture { overflow: clip; }
 .goods-grid { grid-template-columns: 1.4fr 1fr; align-items: center; }
 .goods-list { margin-bottom: 2rem; }
 .goods-list a { font-size: .75em; }
 .goods-list img { margin-bottom: .5em; }
-.culture-art img { width: 100%; }
+.culture-art {
+  --goods-bleed: max(5vw, calc((100vw - #{v.$container-max}) / 2));
+  position: relative;
+  align-self: stretch;
+  aspect-ratio: 3836 / 3060;
+}
+.culture-art img {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% + var(--goods-bleed));
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.culture-art::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: clamp(3rem, 8vw, 9rem);
+  background: linear-gradient(to right, var(--page-bg), transparent);
+  pointer-events: none;
+}
 .help-list { margin-top: 2rem; }
 .help-list h3 { font-size: 1em; font-weight: 500; margin-bottom: .75em; }
 .help-list h3 span { color: var(--text-meta); margin-right: .5em; }
@@ -132,7 +155,7 @@ html:lang(en) .social-banner-en { display: block; }
   .members-status-icon { grid-row: span 2; }
   .members-status-values > div + div { border-left: 0; padding-left: 0; }
   .information-list li { grid-template-columns: 1fr; gap: .25rem; }
-  .culture-art { grid-row: 1; }
+  .culture-art { grid-row: 1; aspect-ratio: 1438 / 3060; }
   .help-list, .video-grid { grid-template-columns: 1fr; gap: 2rem; }
 }
 @media (min-width: 48.01rem) {

@@ -1594,6 +1594,10 @@ html:lang(en) .social-banner-en {
   margin-top: 1rem;
 }
 
+.goods-culture {
+  overflow: clip;
+}
+
 .goods-grid {
   grid-template-columns: 1.4fr 1fr;
   align-items: center;
@@ -1611,8 +1615,30 @@ html:lang(en) .social-banner-en {
   margin-bottom: 0.5em;
 }
 
+.culture-art {
+  --goods-bleed: max(5vw, calc((100vw - 1440px) / 2));
+  position: relative;
+  align-self: stretch;
+  aspect-ratio: 3836/3060;
+}
+
 .culture-art img {
-  width: 100%;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% + var(--goods-bleed));
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.culture-art::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: clamp(3rem, 8vw, 9rem);
+  background: linear-gradient(to right, var(--page-bg), transparent);
+  pointer-events: none;
 }
 
 .help-list {
@@ -1737,6 +1763,7 @@ html:lang(en) .social-banner-en {
   }
   .culture-art {
     grid-row: 1;
+    aspect-ratio: 1438/3060;
   }
   .help-list, .video-grid {
     grid-template-columns: 1fr;
