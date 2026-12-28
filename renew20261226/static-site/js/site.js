@@ -316,6 +316,7 @@
       if (reducedMotion.matches) {
         editorial.classList.remove('has-parallax');
         editorial.style.removeProperty('--editorial-offset');
+        editorial.style.removeProperty('--editorial-travel');
         editorial.style.removeProperty('--editorial-fade');
         return;
       }
@@ -323,12 +324,12 @@
       const bounds = editorial.getBoundingClientRect();
       const viewport = window.innerHeight;
       const clamp = value => Math.max(0, Math.min(1, value));
-      const progress = clamp((viewport - bounds.top) / (viewport + bounds.height));
       const pinned = Math.max(0, Math.min(-bounds.top, bounds.height - viewport));
-      const overscan = window.matchMedia('(max-width: 48rem)').matches ? 32 : 80;
+      const speed = window.innerWidth > 1023 ? .2 : .1;
       const fade = clamp((viewport - bounds.top) / (viewport * .85)) * clamp(bounds.bottom / (viewport * .9));
-      // Keep the artwork in view while the sections scroll past it.
-      editorial.style.setProperty('--editorial-offset', `${pinned - overscan + progress * overscan}px`);
+      // Match the ABOUT page's relative image movement at 20% / 10% of scroll.
+      editorial.style.setProperty('--editorial-travel', `${Math.max(0, bounds.height - viewport) * (1 - speed)}px`);
+      editorial.style.setProperty('--editorial-offset', `${pinned * speed}px`);
       editorial.style.setProperty('--editorial-fade', String(fade));
     }
 

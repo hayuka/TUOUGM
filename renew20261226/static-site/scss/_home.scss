@@ -62,11 +62,7 @@ html:lang(en) .social-banner-en { display: block; }
 .release-copy .button:disabled { opacity: 1; }
 .editorial { position: relative; isolation: isolate; overflow: clip; background: var(--page-bg); }
 .editorial::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--editorial-image) center / cover no-repeat; opacity: .65; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 65%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 65%, transparent); }
-.editorial.has-parallax::before { bottom: auto; height: calc(100svh + var(--editorial-overscan) * 2); opacity: calc(.65 * var(--editorial-fade, 0)); -webkit-mask-image: none; mask-image: none; transform: translate3d(0, var(--editorial-offset, 0px), 0); }
-.editorial.has-parallax { --editorial-overscan: 80px; }
-@media (max-width: 48rem) {
-  .editorial.has-parallax { --editorial-overscan: 32px; }
-}
+.editorial.has-parallax::before { bottom: auto; height: calc(100svh + var(--editorial-travel, 0px)); opacity: calc(.65 * var(--editorial-fade, 0)); -webkit-mask-image: none; mask-image: none; transform: translate3d(0, var(--editorial-offset, 0px), 0); }
 @media (prefers-reduced-motion: reduce) {
   .editorial.has-parallax::before { transform: none; }
 }
