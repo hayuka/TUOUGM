@@ -1671,15 +1671,20 @@ html:lang(en) .social-banner-en {
   gap: 20px;
 }
 
-.video-links {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
+.video-content {
+  display: grid;
   gap: 1rem;
+  min-width: 0;
+}
+
+.video-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 2rem);
 }
 
 .channel-link {
-  margin-top: 1rem;
+  width: 100%;
   min-height: 80px;
   font-size: 1em;
   font-weight: 500;
@@ -1756,6 +1761,10 @@ html:lang(en) .social-banner-en {
     min-width: 0;
     scroll-snap-align: center;
     scroll-snap-stop: always;
+  }
+  .video-links {
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
   .history-art {
     margin-top: 0.5rem;
