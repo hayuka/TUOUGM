@@ -298,13 +298,13 @@ h1, h2, h3 {
   .site-nav {
     display: none;
     position: fixed;
-    top: 64px;
+    top: 0;
     right: 0;
     width: 80%;
-    height: calc(100dvh - 64px);
+    height: 100dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: rgba(0, 0, 0, 0.6);
+    background: var(--page-bg);
     padding: 60px 20px;
     z-index: 7;
     flex-direction: column;
@@ -355,7 +355,7 @@ h1, h2, h3 {
     display: grid;
     place-items: center;
     border: 0;
-    background: transparent;
+    background: var(--page-bg);
     color: var(--text);
   }
 }
