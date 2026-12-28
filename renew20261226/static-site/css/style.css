@@ -1204,11 +1204,16 @@ body {
 
 .feature-grid {
   grid-template-columns: 1.35fr 1fr;
-  align-items: center;
+  align-items: stretch;
   gap: 0;
   border: 1px solid #595959;
   background: linear-gradient(130deg, var(--surface-bg), var(--page-bg));
   box-shadow: 0 0 0 5px #0b0b0b, 0 0 0 6px #333;
+}
+
+.feature-grid .video-image img {
+  height: 100%;
+  object-fit: cover;
 }
 
 .feature-copy {
@@ -1520,6 +1525,9 @@ body {
   }
   .feature-grid {
     gap: 0;
+  }
+  .feature-grid .video-image img {
+    height: auto;
   }
   .feature-copy {
     padding: 24px;
