@@ -1324,7 +1324,7 @@ html:lang(en) .social-banner-en {
   margin-bottom: 0.75em;
 }
 
-.goods-list, .help-list, .video-grid {
+.goods-list, .help-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(1rem, 2vw, 2rem);
@@ -1666,7 +1666,16 @@ html:lang(en) .social-banner-en {
 }
 
 .video-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.video-links {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .channel-link {
@@ -1723,14 +1732,28 @@ html:lang(en) .social-banner-en {
   .social-links a {
     padding-inline: 0.5rem;
   }
-  .singles-list {
+  .singles-list, .video-grid {
+    display: flex;
     width: 100vw;
     margin-left: calc(50% - 50vw);
     padding: 0 20vw 8px;
     gap: 4vw;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .video-grid::-webkit-scrollbar {
+    display: none;
   }
   .singles-list li {
     flex-basis: 60vw;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+  .video-grid article {
+    flex: 0 0 60vw;
+    min-width: 0;
     scroll-snap-align: center;
     scroll-snap-stop: always;
   }
@@ -1792,7 +1815,7 @@ html:lang(en) .social-banner-en {
     width: 100%;
     max-width: 100%;
   }
-  .help-list, .video-grid {
+  .help-list {
     grid-template-columns: 1fr;
     gap: 2rem;
   }
