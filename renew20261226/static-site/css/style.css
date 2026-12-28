@@ -759,12 +759,17 @@ body {
 }
 
 .library-panel {
-  height: calc(var(--library-height) - 46px);
+  height: auto;
+  max-height: calc(var(--library-height) - 46px);
   overflow: auto;
   overscroll-behavior: contain;
   padding: 0 20px;
   font-weight: 400;
   font-size: 14px;
+}
+
+.library-body {
+  display: flow-root;
 }
 
 .music-library.has-height-animation .library-panel {
@@ -774,7 +779,7 @@ body {
 }
 
 .music-library.has-height-animation.is-expanded .library-panel {
-  height: calc(var(--library-height) - 46px);
+  height: var(--library-content-height, 0px);
   overflow: auto;
 }
 

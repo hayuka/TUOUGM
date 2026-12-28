@@ -145,15 +145,31 @@
   });
   renderTracks();
   const librarySummary = library.querySelector(':scope > summary');
+  const libraryBody = library.querySelector('.library-body');
+  const libraryPanel = library.querySelector('.library-panel');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let libraryTimer = 0;
   let libraryChange = 0;
   library.classList.add('has-height-animation');
 
+  function measureLibrary() {
+    if (library.open) {
+      const maximum = parseFloat(window.getComputedStyle(libraryPanel).maxHeight);
+      const height = Math.min(libraryBody.getBoundingClientRect().height, maximum);
+      library.style.setProperty('--library-content-height', height + 'px');
+    }
+  }
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(measureLibrary).observe(libraryBody);
+  }
+  libraryBody.addEventListener('toggle', measureLibrary, true);
+  window.addEventListener('resize', measureLibrary);
+
   function openLibrary() {
     window.clearTimeout(libraryTimer);
     const change = ++libraryChange;
     library.open = true;
+    measureLibrary();
     if (reducedMotion.matches) {
       library.classList.add('is-expanded');
       return;
