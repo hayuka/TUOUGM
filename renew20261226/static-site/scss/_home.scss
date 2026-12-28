@@ -83,7 +83,8 @@
   .about-grid, .history-grid, .members-grid, .goods-grid { gap: 2rem; }
 }
 @media (max-width: v.$mobile) {
-  .hero { height: min(190.8vw, 100svh); min-height: min(480px, 100svh); max-height: 800px; }
+  .hero { --hero-height: min(100svh, clamp(480px, 190.8vw, 800px)); height: var(--hero-height); min-height: 0; max-height: none; }
+  .hero-copy { padding-bottom: max(calc(var(--player-clearance) - 38px), calc(var(--player-clearance) + 8px - (100svh - var(--hero-height)))); }
   .hero h1 { font-size: clamp(36px, 11vw, 60px); }
   .hero p { font-size: .95em; }
   .feature-grid, .release-grid, .about-grid, .history-grid, .members-grid, .goods-grid { grid-template-columns: 1fr; gap: 1.5rem; }

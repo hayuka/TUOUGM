@@ -1481,9 +1481,13 @@ body {
 }
 @media (max-width: 48rem) {
   .hero {
-    height: min(190.8vw, 100svh);
-    min-height: min(480px, 100svh);
-    max-height: 800px;
+    --hero-height: min(100svh, clamp(480px, 190.8vw, 800px));
+    height: var(--hero-height);
+    min-height: 0;
+    max-height: none;
+  }
+  .hero-copy {
+    padding-bottom: max(var(--player-clearance) - 38px, var(--player-clearance) + 8px - (100svh - var(--hero-height)));
   }
   .hero h1 {
     font-size: clamp(36px, 11vw, 60px);
