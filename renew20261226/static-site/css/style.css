@@ -1734,6 +1734,11 @@ html:lang(en) .social-banner-en {
   }
 }
 @media (max-width: 48rem) {
+  :is(.feature-copy, .release-copy, .about-grid > div, .history-grid > div, .goods-copy, .align-end) > .button {
+    display: flex;
+    width: fit-content;
+    margin-inline: auto;
+  }
   .hero {
     --hero-height: min(100svh, clamp(480px, 190.8vw, 800px));
     height: var(--hero-height);
