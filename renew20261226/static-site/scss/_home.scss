@@ -126,7 +126,8 @@ html:lang(en) .social-banner-en { display: block; }
 .help-list { margin-top: 2rem; }
 .help-list h3 { font-size: 1em; font-weight: 500; margin-bottom: .75em; }
 .help-list h3 span { color: var(--text-meta); margin-right: .5em; }
-.help-list img { width: 100%; margin-bottom: .75em; }
+.help-list picture { margin-bottom: .75em; }
+.help-list img { width: 100%; }
 .help-list p { font-size: .85em; }
 .video-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .video-content { display: grid; gap: 1rem; min-width: 0; }
@@ -200,10 +201,8 @@ html:lang(en) .social-banner-en { display: block; }
     aspect-ratio: auto;
     &::after { content: none; }
     img {
-      inset: 0;
       z-index: 0;
       width: 100%;
-      max-width: 100%;
     }
   }
   .help-list { grid-template-columns: 1fr; gap: 2rem; }

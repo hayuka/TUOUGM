@@ -1681,9 +1681,12 @@ html:lang(en) .social-banner-en {
   margin-right: 0.5em;
 }
 
+.help-list picture {
+  margin-bottom: 0.75em;
+}
+
 .help-list img {
   width: 100%;
-  margin-bottom: 0.75em;
 }
 
 .help-list p {
@@ -1853,10 +1856,8 @@ html:lang(en) .social-banner-en {
     content: none;
   }
   .culture-art img {
-    inset: 0;
     z-index: 0;
     width: 100%;
-    max-width: 100%;
   }
   .help-list {
     grid-template-columns: 1fr;
