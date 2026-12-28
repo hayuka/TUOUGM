@@ -1238,10 +1238,6 @@ body {
   padding-bottom: 0;
 }
 
-.social-cta {
-  padding-top: 3rem;
-}
-
 .social-cta .container {
   max-width: 800px;
 }
@@ -1553,8 +1549,8 @@ html:lang(en) .social-banner-en {
   .feature-copy {
     padding: 24px;
   }
-  .social-cta {
-    padding-top: 2rem;
+  .social-banner {
+    margin-bottom: 10px;
   }
   .social-links {
     gap: 0.5rem;
