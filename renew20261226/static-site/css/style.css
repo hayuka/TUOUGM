@@ -547,7 +547,8 @@ h1, h2, h3 {
   }
 }
 body {
-  padding-bottom: 76px;
+  --player-clearance: 76px;
+  padding-bottom: var(--player-clearance);
 }
 
 .music-player {
@@ -935,10 +936,10 @@ body {
 
 @media (max-width: 47.99rem) {
   body {
-    padding-bottom: 84px;
+    --player-clearance: 84px;
   }
   body:has(.music-player[data-player-state=playing]) {
-    padding-bottom: 120px;
+    --player-clearance: 120px;
   }
   .music-player {
     --library-height: min(calc(100svh - 240px), calc(100dvh - 110px));
@@ -1075,7 +1076,7 @@ body {
   position: relative;
   isolation: isolate;
   height: 100svh;
-  min-height: 560px;
+  min-height: min(560px, 100svh);
   max-height: 1000px;
   display: grid;
   align-items: end;
@@ -1107,12 +1108,40 @@ body {
 }
 
 .hero-copy {
-  padding: 0 5% clamp(24px, 3vw, 64px);
+  padding: 0 5% max(clamp(24px, 3vw, 64px), var(--player-clearance) + 12px);
+  transition: padding-bottom 240ms ease;
 }
 
 .hero h1 {
+  position: relative;
+  isolation: isolate;
   font-size: clamp(40px, 5vw, 96px);
   font-weight: 700;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.91);
+}
+
+.hero-glitch {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero-glitch::before, .hero-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.hero-glitch::before {
+  color: #f0f;
+  animation: glitchTop 4s infinite;
+}
+
+.hero-glitch::after {
+  color: #0ff;
+  animation: glitchBottom 4s infinite;
 }
 
 .mobile-break {
@@ -1122,8 +1151,46 @@ body {
 .hero p {
   margin: 0.5em 0 0;
   text-wrap: balance;
+  font-weight: 700;
 }
 
+@keyframes glitchTop {
+  0%, 90%, 100% {
+    opacity: 0;
+    transform: none;
+  }
+  92% {
+    opacity: 1;
+    transform: translate(-2px, -2px);
+  }
+  94% {
+    transform: translate(2px, 2px);
+  }
+  96% {
+    transform: translate(-1px, 1px);
+  }
+}
+@keyframes glitchBottom {
+  0%, 90%, 100% {
+    opacity: 0;
+    transform: none;
+  }
+  91% {
+    opacity: 1;
+    transform: translate(2px, 2px);
+  }
+  93% {
+    transform: translate(-2px, -2px);
+  }
+  95% {
+    transform: translate(1px, -1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-glitch {
+    display: none;
+  }
+}
 .feature-grid, .release-grid, .about-grid, .history-grid, .members-grid, .goods-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1414,8 +1481,8 @@ body {
 }
 @media (max-width: 48rem) {
   .hero {
-    height: 190.8vw;
-    min-height: 480px;
+    height: min(190.8vw, 100svh);
+    min-height: min(480px, 100svh);
     max-height: 800px;
   }
   .hero h1 {

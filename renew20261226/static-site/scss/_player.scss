@@ -1,5 +1,5 @@
 $player-height: 76px;
-body { padding-bottom: $player-height; }
+body { --player-clearance: #{$player-height}; padding-bottom: var(--player-clearance); }
 
 // The fixed shell owns both the Library and the compact controls.
 .music-player {
@@ -84,8 +84,8 @@ body { padding-bottom: $player-height; }
 .library-lyrics { margin-top: 20px; padding: 20px; min-height: 100px; max-height: 140px; overflow: auto; border-radius: 5px; background: rgba(52, 118, 161, .5); }
 
 @media (max-width: 47.99rem) {
-  body { padding-bottom: 84px; }
-  body:has(.music-player[data-player-state="playing"]) { padding-bottom: 120px; }
+  body { --player-clearance: 84px; }
+  body:has(.music-player[data-player-state="playing"]) { --player-clearance: 120px; }
   .music-player { --library-height: min(calc(100svh - 240px), calc(100dvh - 110px)); }
   .compact-player { grid-template-columns: 64px minmax(0, 1fr) 44px; grid-template-rows: auto auto; gap: 0 8px; padding: 4px 3px; align-items: end; }
   .record-icon { grid-column: 1; grid-row: 2; align-self: end; width: 64px; height: 64px; }
