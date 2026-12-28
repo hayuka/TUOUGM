@@ -306,6 +306,13 @@
   window.addEventListener('resize', update);
   update();
 
+  // Visual preview only. WordPress supplies the real authentication state.
+  const membersPreview = document.querySelector('#members-authenticated-preview');
+  if (membersPreview && new URLSearchParams(window.location.search).get('members-preview') === 'authenticated') {
+    membersPreview.before(membersPreview.content.cloneNode(true));
+    document.querySelector('.member-links').hidden = true;
+  }
+
   const editorial = document.querySelector('.editorial');
   if (editorial) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

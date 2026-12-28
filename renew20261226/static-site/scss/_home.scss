@@ -77,6 +77,13 @@ html:lang(en) .social-banner-en { display: block; }
 .members-grid img { width: 100%; max-width: 680px; margin-bottom: .75em; }
 .members-actions { align-self: center; }
 .members-actions > .button { width: 100%; }
+.members-status { padding: .75rem 1rem; margin-bottom: 1rem; border: 1px solid var(--accent); background: var(--surface-bg); }
+.members-status-label, .members-status-values span { display: block; font-size: .75em; font-weight: 700; letter-spacing: .12em; }
+.members-status-values { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .65rem; }
+.members-status-values > div + div { border-left: 1px solid var(--border); padding-left: .75rem; }
+.members-status-values strong { display: block; font-size: clamp(1rem, 2vw, 1.65rem); }
+.members-status-values em { color: var(--text); font-style: normal; }
+.member-links[hidden] { display: none; }
 .member-links { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
 .member-links .button { min-width: 0; }
 .member-links small, .channel-link small { display: block; color: var(--text-muted); font-size: .75em; }

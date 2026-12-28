@@ -1482,6 +1482,46 @@ html:lang(en) .social-banner-en {
   width: 100%;
 }
 
+.members-status {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--accent);
+  background: var(--surface-bg);
+}
+
+.members-status-label, .members-status-values span {
+  display: block;
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.members-status-values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+}
+
+.members-status-values > div + div {
+  border-left: 1px solid var(--border);
+  padding-left: 0.75rem;
+}
+
+.members-status-values strong {
+  display: block;
+  font-size: clamp(1rem, 2vw, 1.65rem);
+}
+
+.members-status-values em {
+  color: var(--text);
+  font-style: normal;
+}
+
+.member-links[hidden] {
+  display: none;
+}
+
 .member-links {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -23,4 +23,10 @@ disabled for keyboard and assistive technology users. WordPress integration
 will connect the existing player actions and album IDs, including the
 single-card play/pause state. The carousel can be scrolled without playback.
 
+MEMBERS defaults to the guest preview. Append
+`?members-preview=authenticated#members-title` to inspect the existing
+authenticated layout with sample status values. This preview does not
+authenticate users or grant access. WordPress supplies the actual login state,
+level, class and destination URLs during theme integration.
+
 See [implementation-report.md](implementation-report.md) for verification, asset provenance and limitations.
