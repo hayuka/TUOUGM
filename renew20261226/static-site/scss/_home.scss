@@ -32,7 +32,9 @@
 .feature-copy h2, .release-title { font-size: clamp(32px, 3.5vw, 68px); font-weight: 800; margin-bottom: .4em; }
 .feature-copy h2 span { display: block; }
 .feature-copy .eyebrow, .release-copy .eyebrow { margin-bottom: .4em; }
-.social-links { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem; margin-top: 3rem; }
+.featured-video { padding-bottom: 0; }
+.social-cta { padding-top: 3rem; }
+.social-links { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem; }
 .social-links a, .channel-link { display: flex; justify-content: space-between; align-items: center; gap: .75rem; border: 1px solid var(--border); padding: .75rem 1rem; font-size: .8em; font-weight: 700; }
 .latest-release { padding-top: 0; }
 .release-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6.5fr); }
@@ -88,7 +90,8 @@
   .hero h1 { font-size: clamp(36px, 11vw, 60px); }
   .hero p { font-size: .95em; }
   .feature-grid, .release-grid, .about-grid, .history-grid, .members-grid, .goods-grid { grid-template-columns: 1fr; gap: 1.5rem; }
-  .social-links { grid-template-columns: 1fr 1fr; margin-top: 2rem; }
+  .social-cta { padding-top: 2rem; }
+  .social-links { grid-template-columns: 1fr 1fr; }
   .social-links a:first-child { grid-column: 1 / -1; }
   .singles-list { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 4px 12px; margin-inline: -4px; }
   .singles-list li { flex: 0 0 78%; scroll-snap-align: start; }

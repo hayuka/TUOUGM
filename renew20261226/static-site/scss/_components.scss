@@ -1,6 +1,7 @@
 .button { display: inline-flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 48px; min-width: min(100%, 12rem); padding: .65rem 1rem; border: 1px solid var(--border); font-size: .8em; font-weight: 700; line-height: 1.35; }
 .button:hover, .channel-link:hover, .social-links a:hover { border-color: var(--text); text-decoration: none; }
-.button--primary { background: var(--button-bg); color: var(--button-text); border-color: var(--button-bg); }
+.button--primary { background: var(--accent); color: var(--text); border-color: var(--accent); }
+.button:disabled { opacity: .65; }
 .button--members { background: var(--members-button-bg); color: var(--members-button-text); border-color: var(--members-button-bg); }
 .button span[aria-hidden], .channel-link span[aria-hidden], .social-links span { font-size: 1.25em; }
 .video-image { position: relative; display: block; overflow: hidden; }
