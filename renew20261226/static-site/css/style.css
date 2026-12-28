@@ -1779,9 +1779,9 @@ html:lang(en) .social-banner-en {
     text-shadow: 0 1px 4px #111;
   }
   .culture-art {
-    position: static;
-    grid-row: 1;
-    aspect-ratio: 1438/3060;
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
   }
   .culture-art::after {
     content: none;

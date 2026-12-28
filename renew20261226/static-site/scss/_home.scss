@@ -173,9 +173,9 @@ html:lang(en) .social-banner-en { display: block; }
     text-shadow: 0 1px 4px #111;
   }
   .culture-art {
-    position: static;
-    grid-row: 1;
-    aspect-ratio: 1438 / 3060;
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
     &::after { content: none; }
     img {
       inset: 0;
