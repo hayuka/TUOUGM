@@ -1363,18 +1363,17 @@ html:lang(en) .social-banner-en {
 .singles-list li::after {
   content: "▶";
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  right: 0.65rem;
+  bottom: 0.65rem;
   display: grid;
   place-items: center;
-  width: 48px;
+  width: 32px;
   aspect-ratio: 1;
   border: 1px solid var(--text);
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.42);
+  background: var(--surface-bg);
   color: var(--text);
-  font-size: 18px;
+  font-size: 0.7rem;
 }
 
 .singles-list li:first-child::before {
@@ -1597,10 +1596,6 @@ html:lang(en) .social-banner-en {
     flex-basis: 60vw;
     scroll-snap-align: center;
     scroll-snap-stop: always;
-  }
-  .singles-list li::after {
-    width: 42px;
-    font-size: 16px;
   }
   .editorial {
     background-size: auto 100%;
