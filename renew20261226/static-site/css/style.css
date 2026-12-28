@@ -496,6 +496,13 @@ h1, h2, h3 {
     transition: none;
   }
 }
+@font-face {
+  font-family: "Saira";
+  src: url("../assets/fonts/saira-700-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
 .site-footer {
   border-top: 1px solid var(--border);
   padding-block: 3rem 1.5rem;
@@ -512,15 +519,23 @@ h1, h2, h3 {
   align-items: center;
   gap: 14px;
   margin-bottom: 1rem;
-  font-family: var(--heading-font);
+  color: #fff;
+  font-family: "Saira", sans-serif;
   font-size: clamp(24px, 2.3vw, 32px);
   font-weight: 700;
+  letter-spacing: normal;
   line-height: 1;
+  text-decoration: none;
 }
 
 .footer-logo img {
+  flex: 0 0 auto;
   width: 42px;
   height: auto;
+}
+
+.footer-logo:hover {
+  text-decoration: none;
 }
 
 .footer-grid nav {
@@ -558,6 +573,15 @@ h1, h2, h3 {
   }
   .footer-bottom {
     flex-wrap: wrap;
+  }
+}
+@media (max-width: 360px) {
+  .footer-logo {
+    gap: 10px;
+    font-size: 26px;
+  }
+  .footer-logo img {
+    width: 36px;
   }
 }
 body {
