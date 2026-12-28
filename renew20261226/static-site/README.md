@@ -18,4 +18,9 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory renew20261226/static-si
 
 Open http://127.0.0.1:4173/ . The navigation links lead to the existing official site. The player transport is a non-playing visual mock. The mobile menu and library disclosure are interactive.
 
+The SINGLES covers and PLAY ALL button are visual previews. PLAY ALL remains
+disabled for keyboard and assistive technology users. WordPress integration
+will connect the existing player actions and album IDs, including the
+single-card play/pause state. The carousel can be scrolled without playback.
+
 See [implementation-report.md](implementation-report.md) for verification, asset provenance and limitations.

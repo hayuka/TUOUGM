@@ -1324,10 +1324,23 @@ html:lang(en) .social-banner-en {
   margin-bottom: 0.75em;
 }
 
-.singles-list, .goods-list, .help-list, .video-grid {
+.goods-list, .help-list, .video-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(1rem, 2vw, 2rem);
+}
+
+.singles-list {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.singles-list::-webkit-scrollbar {
+  display: none;
 }
 
 .singles-list img, .goods-list img {
@@ -1336,34 +1349,50 @@ html:lang(en) .social-banner-en {
 
 .singles-list li {
   position: relative;
+  flex: 0 0 calc((100% - 60px) / 4);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.singles-list img {
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: brightness(0.82);
 }
 
 .singles-list li::after {
   content: "▶";
   position: absolute;
-  right: 0.65rem;
-  bottom: 0.65rem;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
-  width: 2rem;
+  width: 48px;
   aspect-ratio: 1;
   border: 1px solid var(--text);
   border-radius: 50%;
-  background: var(--surface-bg);
+  background: rgba(0, 0, 0, 0.42);
   color: var(--text);
-  font-size: 0.7rem;
+  font-size: 18px;
 }
 
 .singles-list li:first-child::before {
   content: "NEW";
   position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  background: var(--button-bg);
-  color: var(--button-text);
-  padding: 0.2rem 0.5rem;
-  font-size: 0.7rem;
+  z-index: 1;
+  top: 10px;
+  left: 10px;
+  background: var(--accent);
+  color: var(--text);
+  padding: 5px 8px;
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.release-copy .button:disabled {
+  opacity: 1;
 }
 
 .editorial {
@@ -1559,15 +1588,19 @@ html:lang(en) .social-banner-en {
     padding-inline: 0.5rem;
   }
   .singles-list {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    padding: 4px 4px 12px;
-    margin-inline: -4px;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    padding: 0 20vw 8px;
+    gap: 4vw;
   }
   .singles-list li {
-    flex: 0 0 78%;
-    scroll-snap-align: start;
+    flex-basis: 60vw;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+  .singles-list li::after {
+    width: 42px;
+    font-size: 16px;
   }
   .editorial {
     background-size: auto 100%;
