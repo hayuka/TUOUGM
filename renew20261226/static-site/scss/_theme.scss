@@ -1,0 +1,22 @@
+:root {
+  --page-bg: #111111;
+  --surface-bg: #181818;
+  --text: #f7f7f7;
+  --text-muted: #b3b3b3;
+  --text-meta: #b5cdd7;
+  --border: #404040;
+  --link: #f7f7f7;
+  --accent: #c42e23;
+  --nav-active: #c42e23;
+  --button-bg: #f7f7f7;
+  --button-text: #111111;
+  --members-button-bg: #c42e23;
+  --members-button-text: #f7f7f7;
+  --focus-ring: #f7f7f7;
+  --heading-font: "Noto Sans JP", Arial, sans-serif;
+  --heading-weight: 500;
+  --heading-tracking: normal;
+  --editorial-image: url("../assets/images/editorial-bg.webp");
+  --members-image-desktop: var(--editorial-image);
+  --members-image-mobile: var(--editorial-image);
+}
