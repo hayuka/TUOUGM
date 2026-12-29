@@ -1531,6 +1531,8 @@ html:lang(en) .social-banner-en {
 
 .members-actions {
   align-self: center;
+  display: grid;
+  gap: 1rem;
 }
 
 .members-actions > .button {
@@ -1539,7 +1541,6 @@ html:lang(en) .social-banner-en {
 
 .members-status {
   padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
   border: 1px solid var(--accent);
   background: var(--surface-bg);
 }
@@ -1600,7 +1601,6 @@ html:lang(en) .social-banner-en {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
-  margin-top: 1rem;
 }
 
 .member-links .button {
@@ -1756,10 +1756,13 @@ html:lang(en) .social-banner-en {
   }
 }
 @media (max-width: 48rem) {
-  :is(.feature-copy, .release-copy, .about-grid > div, .history-grid > div, .goods-copy, .align-end) > .button {
+  :is(.feature-copy, .release-copy, .about-grid > div, .history-grid > div, .goods-copy) > .button {
     display: flex;
     width: fit-content;
     margin-inline: auto;
+  }
+  .align-end {
+    justify-content: center;
   }
   .hero {
     --hero-height: min(100svh, clamp(480px, 190.8vw, 800px));
@@ -1819,7 +1822,7 @@ html:lang(en) .social-banner-en {
     scroll-snap-align: center;
     scroll-snap-stop: always;
   }
-  .video-grid article {
+  .video-grid > .video-image {
     flex: 0 0 60vw;
     min-width: 0;
     scroll-snap-align: center;
