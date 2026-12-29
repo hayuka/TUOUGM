@@ -11,6 +11,8 @@
 .footer-logo img { flex: 0 0 auto; width: 42px; height: auto; }
 .footer-logo:hover { text-decoration: none; }
 .footer-grid nav { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; font-size: .85em; }
+.footer-grid nav ul { display: flex; flex-direction: column; align-items: flex-start; gap: inherit; }
+.footer-grid nav li a { display: block; }
 .footer-grid h2 { font-size: .8em; color: var(--text-muted); margin-bottom: .5rem; }
 .footer-bottom { border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1rem; font-size: .7em; color: var(--text-muted); }
 @media (max-width: 47.99rem) {
